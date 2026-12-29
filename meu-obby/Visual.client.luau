@@ -137,6 +137,62 @@ if jogador.Character then
 end
 
 ---------------------------------------------------------------- movimento suave
+-- folhas balançam com o vento; só as que estão perto do jogador
+local copas = {}
+local natureza = mapa:WaitForChild("Natureza")
+local function registrarPlanta(folha)
+	if folha.Name == "Folha" and folha:IsA("BasePart") then
+		local ilha = folha.Parent.Parent
+		local copa = copas[ilha]
+		if not copa then
+			copa = { pecas = {}, bases = {}, centro = folha.Position }
+			copas[ilha] = copa
+		end
+		table.insert(copa.pecas, folha)
+		table.insert(copa.bases, folha.CFrame)
+	end
+end
+natureza.DescendantAdded:Connect(registrarPlanta)
+for _, peca in natureza:GetDescendants() do
+	registrarPlanta(peca)
+end
+
+local function ventar(t, olho)
+	for _, copa in copas do
+		if (copa.centro - olho).Magnitude < 130 then
+			local novos = table.create(#copa.pecas)
+			for i, base in copa.bases do
+				local fase = t * 1.6 + base.X * 0.35 + base.Z * 0.35
+				novos[i] = base + Vector3.new(math.sin(fase) * 0.16, math.sin(fase * 1.3) * 0.06, math.cos(fase * 0.8) * 0.1)
+			end
+			workspace:BulkMoveTo(copa.pecas, novos, Enum.BulkMoveMode.FireCFrameChanged)
+		end
+	end
+end
+
+-- tempestade no Vulcão: raios nas crateras ao longe, um de cada vez
+local kitVisual = game:GetService("ReplicatedStorage"):FindFirstChild("KitVisual")
+if kitVisual then
+	local Kit = require(kitVisual)
+	task.spawn(function()
+		while true do
+			task.wait(math.random(4, 8))
+			local camera = workspace.CurrentCamera
+			if climaAtual == 3 and camera and not GuiService.ReducedMotionEnabled then
+				local perto = {}
+				for _, peca in mapa:GetChildren() do
+					if peca.Name == "Cratera" and (peca.Position - camera.CFrame.Position).Magnitude < 260 then
+						table.insert(perto, peca)
+					end
+				end
+				if #perto > 0 then
+					Kit.raio.queda(perto[math.random(#perto)].Position, { cor = rgb(255, 150, 90), altura = 60, duracao = 0.7 })
+				end
+			end
+		end
+	end)
+end
+
 local simbolos = {}
 local lavas = {}
 local function registrar(peca)
@@ -164,6 +220,9 @@ RunService.PreRender:Connect(function()
 		return
 	end
 	local t = os.clock()
+	if camera then
+		ventar(t, camera.CFrame.Position)
+	end
 	for i, simbolo in simbolos do
 		simbolo.StudsOffset = Vector3.new(0, math.sin(t * 2 + i) * 0.35, 0)
 	end

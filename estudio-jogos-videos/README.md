@@ -24,7 +24,7 @@ Peça em português, por exemplo:
 
 ## Skills
 - **Jogos:** seleção do projeto awesome-gamedev-agent-skills (em inglês, sem alterações).
-- **Vídeos:** roteiro-video, animacao-pixel, animacao-3d, empresa-de-ias, editar-video-ffmpeg, legendas-video, video-remotion, trailer-de-jogo e renda-roblox-youtube, escritas para este pacote.
+- **Vídeos:** roteiro-video, animacao-pixel, animacao-3d, empresa-de-ias, editar-video-ffmpeg, legendas-video, video-remotion, trailer-de-jogo, natureza-e-raios e renda-roblox-youtube, escritas para este pacote.
 
 - **Modelos prontos:** `modelos-prontos` traz um obby de Roblox, um jogo de navegador e um gerador de Shorts.
 

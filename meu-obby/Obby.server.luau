@@ -1,13 +1,13 @@
 --!nonstrict
 --[[
-OBBY DOS 4 MUNDOS - um único script
+OBBY DOS 4 MUNDOS
 Escola, Doces, Vulcão e Espaço, 4 estrelas escondidas e uma fase final no gelo: 21 fases
 
 COMO USAR
 1. No Roblox Studio, crie um lugar "Baseplate" e apague a peça Baseplate e o SpawnLocation.
 2. No Explorer, clique em ServerScriptService > + > Script (não use LocalScript).
 3. Apague o que estiver escrito e cole este arquivo inteiro.
-4. Aperte Play. O mapa é montado sozinho.
+3. Apague o que estiver escrito e cole todo o conteúdo de 1-COLE-NO-ROBLOX.txt.
 5. Para o salvamento funcionar no Studio: publique o lugar e ative
    Game Settings > Security > Enable Studio Access to API Services.
 ]]
@@ -25,6 +25,7 @@ local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
+local Kit = require(game:GetService("ReplicatedStorage"):WaitForChild("KitVisual")) -- KIT: o montar.sh troca esta linha na versão de colar
 
 local rng = Random.new(CONFIG.semente)
 local rngVisual = Random.new(CONFIG.semente + 1) -- separado, para a decoração não mudar os pulos
@@ -54,6 +55,9 @@ end
 
 local checkpoints = {}
 local estrelas = {}
+local natureza = Instance.new("Folder")
+natureza.Name = "Natureza"
+natureza.Parent = mapa
 local festas = {} -- confete de cada checkpoint
 local sessoes = {} -- [Player] = { etapa, vitorias, estrelas = { [mundo] = true } }
 
@@ -182,8 +186,7 @@ local function nuvens(fase, y, inicio, fim)
 			local tamanho = rngVisual:NextNumber(16, 26)
 			for i = -1, 1 do
 				local d = tamanho * (i == 0 and 1 or 0.7)
-				local n = detalhe(Vector3.new(d, d, d), Vector3.new(x + i * tamanho * 0.6, y - 34, z + dz + i * 4), cor, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
-				n.Transparency = 0.15
+				detalhe(Vector3.new(d, d, d), Vector3.new(x + i * tamanho * 0.6, y - 34, z + dz + i * 4), cor, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
 			end
 		end
 	end
@@ -226,7 +229,8 @@ local ENFEITES = {
 			local lado = 16 - i * 2.4
 			enfeite(Vector3.new(lado, 4, lado), Vector3.new(x, y - 14 + i * 4, z), Color3.fromRGB(70, 55, 58), nil, Enum.Material.Slate)
 		end
-		enfeite(Vector3.new(3, 1, 3), Vector3.new(x, y + 8.5, z), Color3.fromRGB(255, 120, 30), nil, Enum.Material.Neon)
+		local cratera = enfeite(Vector3.new(3, 1, 3), Vector3.new(x, y + 8.5, z), Color3.fromRGB(255, 120, 30), nil, Enum.Material.Neon)
+		cratera.Name = "Cratera" -- o Visual.client solta raios aqui
 	end,
 	function(x, y, z, cor) -- planeta com anel
 		enfeite(Vector3.new(10, 10, 10), Vector3.new(x, y + 4, z), cor, Enum.PartType.Ball)
@@ -238,12 +242,11 @@ local BRANCO = Color3.fromRGB(245, 250, 255)
 
 local function enfeiteDeGelo(x, y, z, cor)
 	if x < 0 then -- pinheiro com neve
-		enfeite(Vector3.new(2, 6, 2), Vector3.new(x, y - 7, z), Color3.fromRGB(110, 75, 50), nil, Enum.Material.Wood)
-		for i = 0, 3 do
-			local lado = 13 - i * 3
-			enfeite(Vector3.new(lado, 3, lado), Vector3.new(x, y - 3 + i * 4, z), Color3.fromRGB(60, 130, 105))
-			enfeite(Vector3.new(lado, 1, lado), Vector3.new(x, y - 1 + i * 4, z), BRANCO, nil, Enum.Material.Snow)
-		end
+		Kit.ilha(Vector3.new(x, y - 7, z), 8, {
+			{ "pinheiro", 0, 0, { neve = true, escala = 1.5 } },
+			{ "pinheiro", 4.5, 4, { neve = true, escala = 0.7 } },
+			{ "pedra", -4, 4, { escala = 0.7, cor = Color3.fromRGB(170, 195, 225) } },
+		}, { pai = natureza, semente = math.floor(z), grama = BRANCO, material = Enum.Material.Snow, terra = Color3.fromRGB(120, 150, 190) })
 	else -- cristais
 		for i, altura in { 20, 13, 9 } do
 			local c = enfeite(Vector3.new(4, altura, 4), Vector3.new(x + (i - 2) * 4, y - 10 + altura / 2, z + (i % 2) * 3), cor, nil, Enum.Material.Glass)
@@ -452,6 +455,41 @@ local function criarEstrela(mundo, z, y)
 	estrelas[mundo] = e
 end
 
+-- Jardins flutuantes: um por fase, em lados alternados, com as plantas de cada mundo.
+local JARDINS = {
+	{
+		{ { "carvalho", -1, 1 }, { "arbusto", 4, -3 }, { "margaridas", -3.5, -4 }, { "capim", 1.5, -5 }, { "capim", 5, 2 } },
+		{ { "betula", -2.5, 1 }, { "betula", 2, 3, { escala = 0.8 } }, { "tronco", 0.5, -3.5 }, { "samambaia", -4.5, -3 }, { "margaridas", 5, -1 } },
+	},
+	{
+		{ { "cerejeira", 0, 1 }, { "arbusto", 4, -3.5, { paleta = Kit.PALETAS.rosa } }, { "cogumelos", -3.5, -4 }, { "margaridas", 0, -5, { flor = Color3.fromRGB(255, 170, 210) } } },
+		{ { "cerejeira", -1, 1, { escala = 0.9 } }, { "caminho", 4, 0 }, { "cogumelos", -3, -4.5, { cor = Color3.fromRGB(90, 200, 190) } }, { "capim", 1, -5 } },
+	},
+	{
+		{ { "carvalho", 0, 1, { paleta = Kit.PALETAS.outono } }, { "pedra", 4, -3, { cor = Color3.fromRGB(80, 66, 72) } }, { "capim", -3, -4, { paleta = Kit.PALETAS.outono } } },
+		{ { "betula", -1, 1, { paleta = Kit.PALETAS.outono } }, { "tronco", 1, -4 }, { "pedra", 5, 1, { escala = 0.7, cor = Color3.fromRGB(80, 66, 72) } } },
+	},
+	{
+		{ { "salgueiro", 0, 1, { paleta = Kit.PALETAS.magico } }, { "cogumelos", 4, -4, { cor = Color3.fromRGB(110, 235, 255) } }, { "samambaia", -4, -3, { paleta = Kit.PALETAS.magico } } },
+		{ { "cerejeira", 0, 1, { paleta = Kit.PALETAS.magico } }, { "arbusto", 4, -4, { paleta = Kit.PALETAS.magico } }, { "cogumelos", -4, -4, { cor = Color3.fromRGB(255, 140, 235) } } },
+	},
+}
+local CHAO_DO_JARDIM = {
+	{},
+	{ grama = Color3.fromRGB(255, 188, 215), terra = Color3.fromRGB(214, 160, 120) },
+	{ grama = Color3.fromRGB(120, 92, 66), terra = Color3.fromRGB(70, 50, 54) },
+	{ grama = Color3.fromRGB(98, 82, 200), terra = Color3.fromRGB(62, 50, 120) },
+}
+
+local function criarJardim(fase, y, inicio, fim)
+	local mundo = mundoDaFase(fase)
+	local opcoes = table.clone(CHAO_DO_JARDIM[mundo])
+	opcoes.pai = natureza
+	opcoes.semente = fase
+	local lado = fase % 2 == 0 and 1 or -1
+	Kit.ilha(Vector3.new(lado * 24, y - 5, inicio + (fim - inicio) * 0.88), 7.5, JARDINS[mundo][fase % 2 + 1], opcoes)
+end
+
 local function criarCheckpoint(numero, z, y)
 	local c = Instance.new("SpawnLocation")
 	c.Name = "Checkpoint" .. numero
@@ -517,6 +555,7 @@ do
 			z = criarCheckpoint(fase + 1, z + CONFIG.vao, y)
 			break
 		end
+		criarJardim(fase, y, inicio, z)
 		for _, lado in { -1, 1 } do
 			ENFEITES[mundo](lado * rng:NextNumber(28, 40), y, (inicio + z) / 2 + rng:NextNumber(-8, 8), corDaFase(fase))
 		end
@@ -773,6 +812,7 @@ local function chegou(jogador, numero)
 		jogador.RespawnLocation = checkpoints[1]
 		atualizarTela(jogador)
 		festejar(numero)
+		Kit.raio.explosao(Vector3.new(0, checkpoints[numero].Position.Y + 0.7, checkpoints[numero].Position.Z), { cor = Color3.fromRGB(255, 205, 60), raio = 7, quantos = 8, duracao = 0.9 })
 		avisar(jogador, "Você venceu!", Color3.fromRGB(255, 225, 60), 1.5)
 		task.spawn(salvar, jogador)
 		task.wait(2)
@@ -807,6 +847,7 @@ for mundo, estrela in estrelas do
 		if sessao and not sessao.estrelas[mundo] then
 			sessao.estrelas[mundo] = true
 			atualizarTela(jogador)
+			Kit.raio.explosao(Vector3.new(estrela.Position.X, estrela.Position.Y - 1.8, estrela.Position.Z), { cor = Color3.fromRGB(255, 225, 60), raio = 3, quantos = 5, grossura = 0.16 })
 			avisar(jogador, "Estrela encontrada!", Color3.fromRGB(255, 225, 60), 1.8)
 		end
 	end)
