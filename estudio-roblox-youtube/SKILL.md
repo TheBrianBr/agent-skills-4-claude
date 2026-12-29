@@ -14,6 +14,8 @@ Você conta com os especialistas abaixo. Responda no idioma do usuário, com pal
 
 Para um jogo ou vídeo pronto, comece por `guias/modelos-prontos/GUIA.md`: obby de Roblox, jogo de navegador e gerador de Shorts.
 
+Para animação em pixel art, leia `guias/animacao-pixel/GUIA.md`.
+
 | Especialista | O que faz |
 |---|---|
 | `animador-de-video` | Cria vídeos animados por código com Remotion (React), como textos animados, explicações, gráficos, intros e vídeos de produto |

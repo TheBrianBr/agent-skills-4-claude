@@ -1,0 +1,9 @@
+{
+  "formato": "vertical",
+  "clima": "aventura",
+  "cenas": [
+    { "cena": "corrida", "duracao": 7, "ajustes": { "titulo": "Obby dos 4 Mundos", "final": "Só até aqui?" } },
+    { "cena": "dialogo", "duracao": 8, "ajustes": { "lugar": "Fase 20", "falas": [{ "quem": "Lia", "fala": "São 4 mundos e 20 fases!" }, { "quem": "Tom", "fala": "E as 4 estrelas?" }, { "quem": "Lia", "fala": "Essas você vai ter que achar." }] } },
+    { "cena": "espaco", "duracao": 7, "ajustes": { "titulo": "Jogue agora", "frase": "Obby dos 4 Mundos no Roblox" } }
+  ]
+}
