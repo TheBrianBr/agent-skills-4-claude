@@ -21,6 +21,20 @@ Passe a cada agente os arquivos, o objetivo e as decisões já tomadas: ele não
 
 Para uma primeira versão rápida, comece pela skill `modelos-prontos` e personalize.
 
+## Jogo Roblox completo
+| Etapa | Skill |
+|---|---|
+| Escolher a ideia com dados | roblox-game-ideas, roblox-market-research, game-feasibility |
+| Construir inteiro no computador, com Studio MCP | create-roblox-game, roblox-build-orchestrator |
+| Mapa, modelo, textura, efeito, som, animação, cena | roblox-map, roblox-3d-model ou blender-creature, roblox-texture-gen, roblox-vfx, roblox-sfx, roblox-animation, roblox-cutscene |
+| Interface | roblox-ui (feita à mão) ou sypho-roblox-ui (gerada de um arquivo JSON) |
+| Sala, luz, inimigo, terror | oficios-claudeblox |
+| Ver jogos reais antes de desenhar | biblioteca-roblox |
+| Medir e melhorar depois de lançar | roblox-liveops, roblox-game-health |
+
+Na primeira vez no computador, rode `roblox-skills-setup`. Sem Studio, Blender ou os programas pedidos, faça a parte em arquivos e diga o que faltou.
+`create-roblox-game` roda até o fim por padrão. Aqui, pare antes de publicar, enviar arquivos ao Roblox ou gastar, e peça a aprovação do usuário. Chaves ficam só em variáveis de ambiente, nunca na conversa ou no repositório.
+
 ## Reserva
 - Modelo indisponível ou limite atingido: rode o mesmo agente com um modelo abaixo (opus → sonnet → haiku), divida a tarefa em partes menores e avise o usuário.
 - Um ajudante falhou uma vez: passe ao especialista, sem repetir.

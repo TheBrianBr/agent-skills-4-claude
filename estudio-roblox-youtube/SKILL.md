@@ -19,6 +19,8 @@ Para animação em pixel art, leia `guias/animacao-pixel/GUIA.md`.
 Para animação 3D por código, leia `guias/animacao-3d/GUIA.md`.
 Para natureza em estilo anime e raios em jogos, leia `guias/natureza-e-raios/GUIA.md`.
 
+Para salas, luz, som, inimigos e narrativa no Roblox, leia `guias/oficios-claudeblox/GUIA.md`.
+
 Para criar um jogo com vários agentes e juízes e transformar isso em vídeos, leia `guias/empresa-de-ias/GUIA.md`.
 
 | Especialista | O que faz |

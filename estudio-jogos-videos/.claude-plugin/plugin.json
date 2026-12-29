@@ -1,6 +1,6 @@
 {
   "name": "estudio-jogos-videos",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Agentes em português e skills populares para criar jogos (web, Godot, Unity, Roblox) e vídeos (roteiro, edição com FFmpeg, animação com Remotion, legendas e trailers).",
   "keywords": ["jogos", "videos", "gamedev", "ffmpeg", "remotion"]
 }

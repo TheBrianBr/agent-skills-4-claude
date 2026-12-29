@@ -16,6 +16,8 @@
 
 **Ajudantes leves:** ajudante-de-jogos, ajudante-de-video, ajudante-de-textos e ajudante-de-pesquisa.
 
+**Linha de montagem Roblox (SyphoDev):** roblox-asset-map, roblox-asset-mesh, roblox-asset-ui, roblox-asset-anim, roblox-asset-vfx, roblox-asset-sfx e roblox-market-scout. Quem os chama é a skill `roblox-build-orchestrator`.
+
 A skill `equipe-do-estudio` escolhe o agente, a ordem e a reserva.
 
 Peça em português, por exemplo:
@@ -28,9 +30,22 @@ Peça em português, por exemplo:
 
 - **Modelos prontos:** `modelos-prontos` traz um obby de Roblox, um jogo de navegador e um gerador de Shorts.
 
+- **Roblox, da ideia ao lançamento (SyphoDev):** create-roblox-game, roblox-game-ideas, game-feasibility, roblox-market-research, roblox-build-orchestrator, roblox-code, sypho-roblox-ui, roblox-map, roblox-3d-model, roblox-texture-gen, roblox-vfx, roblox-sfx, roblox-animation, roblox-cutscene, roblox-liveops, roblox-game-health, obsidian-brain e roblox-skills-setup.
+- **Criaturas 3D no Blender (UIverse):** blender-creature.
+- **Ofícios (Claudeblox):** oficios-claudeblox, com 15 guias.
+- **Biblioteca:** biblioteca-roblox baixa um guia por gênero e artes de jogos reais, direto da fonte.
+
+Construir no Studio, usar o Blender e enviar arquivos ao Roblox só funciona no seu computador. Comece lá com `/roblox-skills-setup`.
+
 ## Usar no computador
 Descompacte e rode `claude --plugin-dir ./estudio-jogos-videos`.
 Para edição de vídeo, instale o FFmpeg; para animação, o Node.js.
 
 ## Créditos
 Skills de jogos: https://github.com/gamedev-skills/awesome-gamedev-agent-skills (Apache-2.0, commit 07bce98). Licença e aviso na pasta `licencas`.
+
+Roblox AI Skills, do canal **SyphoDev**: https://www.youtube.com/@SyphoDev (código em https://github.com/SyphoDev-yt/roblox-ai-skills, commit cf6891a). Uso livre em jogos próprios, inclusive comerciais. **É proibido vender estas skills ou colocá-las em pacote pago.** Alterações feitas aqui: a skill `roblox-ui` virou `sypho-roblox-ui`, para não conflitar com a outra, e dez descrições foram encurtadas em português.
+
+blender-creature: https://github.com/uiverse-dev/claude-roblox-blender-skill-uiverse (MIT, commit cbead15). O Hunyuan3D-2 tem licença própria: confira antes de vender algo feito com ele.
+
+oficios-claudeblox: https://github.com/Claudeblox/claudeblox (MIT, commit 8c40e49), adaptado.
