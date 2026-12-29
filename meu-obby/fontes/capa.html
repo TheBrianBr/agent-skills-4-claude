@@ -1,0 +1,5 @@
+<style>*{box-sizing:border-box}body{margin:0;font-family:Inter,sans-serif}.g{display:grid;width:100vw;height:100vh;position:relative}
+.g div{background-size:cover;background-position:center}h1{position:absolute;inset:0;margin:auto;height:max-content;text-align:center;color:#fff;font-weight:900;line-height:.95;-webkit-text-stroke:calc(var(--f)*.16) #17123f;paint-order:stroke fill;font-size:var(--f)}
+h1 b{color:#ffe13c}</style><div class=g id=g></div><script>
+const i=location.hash=='#icone',g=document.getElementById('g');g.style.gridTemplate=i?'1fr 1fr/1fr 1fr':'1fr/repeat(4,1fr)';for(let k=0;k<4;k++)g.innerHTML+=`<div style="background-image:url(${i?'f'+k:'c'+k+'_025'}.jpg)"></div>`;
+g.innerHTML+=`<h1 style="--f:${i?'104px':'190px'}">${i?'OBBY<br><b>4</b><br>MUNDOS':'OBBY DOS<br><b>4 MUNDOS</b>'}</h1>`</script>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chuva de Estrelas</title>
+<style>
+html,body{margin:0;height:100%;background:#0b1026;overflow:hidden;font-family:system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100vh;touch-action:none}
+</style></head><body><canvas id="c" aria-label="Jogo: pegue as estrelas e desvie das pedras"></canvas>
+<script>
+// Pegue as estrelas, desvie das pedras. Ajuste tudo aqui:
+const CFG={titulo:'Chuva de Estrelas',vidas:3,velJogador:520,velInicial:190,aceleracao:5,intervalo:.75,intervaloMin:.28,chancePedra:.45,
+ cores:{fundo:'#0b1026',jogador:'#5ad1ff',estrela:'#ffd84d',pedra:'#ff5d6c',texto:'#fff'}};
+const W=480,H=800,c=document.getElementById('c'),x=c.getContext('2d');
+let esc=1,ox=0,oy=0,estado='inicio',j,itens,part,pontos,vidas,tempo,prox,invul,recorde=0,alvo=null,ac,mudo=false;
+const teclas=new Set();
+try{recorde=+localStorage.getItem('recorde')||0}catch{}
+function tamanho(){const d=Math.min(devicePixelRatio||1,2);c.width=innerWidth*d;c.height=innerHeight*d;
+ esc=Math.min(c.width/W,c.height/H);ox=(c.width-W*esc)/2;oy=(c.height-H*esc)/2}
+addEventListener('resize',tamanho);tamanho();
+function novo(){j={x:W/2,y:H-90,r:24};itens=[];part=[];pontos=0;vidas=CFG.vidas;tempo=0;prox=.4;invul=0;alvo=null;estado='jogando'}
+function som(f,d=.12){if(mudo)return;try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+ o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+d);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+ o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch{}}
+function agir(){if(estado==='inicio'||estado==='fim'){novo();som(400)}else if(estado==='pausa')estado='jogando'}
+const px=e=>(e.clientX*c.width/innerWidth-ox)/esc;
+c.addEventListener('pointerdown',e=>{if(estado!=='jogando')agir();else alvo=px(e)});
+c.addEventListener('pointermove',e=>{if(estado==='jogando'&&(e.pointerType==='mouse'||e.buttons))alvo=px(e)});
+addEventListener('keydown',e=>{if(e.repeat&&e.code==='Space')return;teclas.add(e.code);
+ if(['ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
+ if(e.code==='Space'||e.code==='Enter')agir();
+ if(e.code==='KeyP'||e.code==='Escape')estado=estado==='jogando'?'pausa':estado==='pausa'?'jogando':estado;
+ if(e.code==='KeyM')mudo=!mudo});
+addEventListener('keyup',e=>teclas.delete(e.code));
+function pausar(){teclas.clear();if(estado==='jogando')estado='pausa'}
+addEventListener('blur',pausar);document.addEventListener('visibilitychange',()=>document.hidden&&pausar());
+function explode(i,cor){for(let k=0;k<12;k++){const a=Math.random()*6.28,v=60+Math.random()*200;part.push({x:i.x,y:i.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.5,cor})}}
+function passo(dt){if(estado!=='jogando')return;tempo+=dt;invul-=dt;prox-=dt;
+ const d=(teclas.has('ArrowRight')||teclas.has('KeyD')?1:0)-(teclas.has('ArrowLeft')||teclas.has('KeyA')?1:0),m=CFG.velJogador*dt;
+ if(d){alvo=null;j.x+=d*m}else if(alvo!==null)j.x+=Math.max(-m*1.6,Math.min(m*1.6,alvo-j.x));
+ j.x=Math.max(j.r,Math.min(W-j.r,j.x));
+ if(prox<=0){prox=Math.max(CFG.intervaloMin,CFG.intervalo-tempo*.006);const p=Math.random()<CFG.chancePedra;
+  itens.push({p,x:30+Math.random()*(W-60),y:-30,r:p?22:16,v:(CFG.velInicial+tempo*CFG.aceleracao)*(.85+Math.random()*.3),g:0})}
+ for(const i of itens){i.y+=i.v*dt;i.g+=dt*2;
+  if(Math.hypot(i.x-j.x,i.y-j.y)<i.r+j.r-4){if(!i.p){i.fora=1;pontos+=10;som(700);explode(i,CFG.cores.estrela)}
+   else if(invul<=0){i.fora=1;vidas--;invul=1;som(140,.3);explode(i,CFG.cores.pedra);
+    if(vidas<=0){estado='fim';if(pontos>recorde){recorde=pontos;try{localStorage.setItem('recorde',recorde)}catch{}}}}}
+  if(i.y>H+40)i.fora=1}
+ itens=itens.filter(i=>!i.fora);for(const p of part){p.x+=p.vx*dt;p.y+=p.vy*dt;p.t-=dt}part=part.filter(p=>p.t>0)}
+function forma(i){x.save();x.translate(i.x,i.y);x.rotate(i.g);x.beginPath();const n=i.p?7:10;
+ for(let k=0;k<n;k++){const r=i.p?i.r*(k%2?.85:1.05):i.r*(k%2?.5:1.15),a=k*6.283/n;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}
+ x.closePath();x.fillStyle=i.p?CFG.cores.pedra:CFG.cores.estrela;x.fill();x.restore()}
+function txt(s,y,t,a='center',px=W/2){x.font=`700 ${t}px system-ui,sans-serif`;x.textAlign=a;x.fillStyle=CFG.cores.texto;x.fillText(s,px,y)}
+function desenha(){x.setTransform(1,0,0,1,0,0);x.fillStyle='#060918';x.fillRect(0,0,c.width,c.height);x.setTransform(esc,0,0,esc,ox,oy);
+ x.save();x.beginPath();x.rect(0,0,W,H);x.clip();x.fillStyle=CFG.cores.fundo;x.fillRect(0,0,W,H);
+ if(j){itens.forEach(forma);for(const p of part){x.globalAlpha=p.t*2;x.fillStyle=p.cor;x.fillRect(p.x-3,p.y-3,6,6)}
+  x.globalAlpha=invul>0?.5:1;x.fillStyle=CFG.cores.jogador;x.beginPath();x.arc(j.x,j.y,j.r,0,6.283);x.fill();
+  x.fillStyle='#0b1026';x.beginPath();x.arc(j.x-8,j.y-4,4,0,6.283);x.arc(j.x+8,j.y-4,4,0,6.283);x.fill();x.globalAlpha=1;
+  txt(String(pontos),44,30,'left',18);txt('Vidas: '+vidas,44,24,'right',W-18)}
+ if(estado!=='jogando'){x.fillStyle='rgba(6,9,24,.78)';x.fillRect(0,0,W,H);
+  if(estado==='inicio'){txt(CFG.titulo,300,42);txt('Pegue as estrelas, desvie das pedras',350,20);txt('Setas, mouse ou dedo para mover',384,20)}
+  if(estado==='pausa')txt('Pausado',320,42);
+  if(estado==='fim'){txt('Fim de jogo',290,42);txt('Pontos: '+pontos,345,28);txt('Recorde: '+recorde,382,22)}
+  txt(estado==='inicio'?'Toque para começar':estado==='pausa'?'Toque para continuar':'Toque para jogar de novo',470,26);txt('P pausa   M liga e desliga o som',760,16)}
+ x.restore()}
+let ant=performance.now();function quadro(t){const dt=Math.min(.05,(t-ant)/1000);ant=t;passo(dt);desenha();requestAnimationFrame(quadro)}
+requestAnimationFrame(quadro);
+window.jogo={get estado(){return estado},get pontos(){return pontos},get vidas(){return vidas},get x(){return j?.x},get itens(){return itens}};
+</script></body></html>

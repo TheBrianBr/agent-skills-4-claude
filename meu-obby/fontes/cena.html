@@ -1,0 +1,11 @@
+<body style="margin:0;overflow:hidden"><script type="module">
+import * as T from '/node_modules/three/build/three.module.js';
+const ps=await (await fetch('/mapa.json')).json();const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);document.body.append(r.domElement);
+const s=new T.Scene(),cam=new T.PerspectiveCamera(60,innerWidth/innerHeight,.1,500);
+const h=new T.HemisphereLight(0xffffff,0x667799,2),d=new T.DirectionalLight(0xffffff,2.2);d.position.set(-40,80,-50);s.add(h,d);
+for(const [n,f,sx,sy,sz,x,y,z,R,G,B,m] of ps){const c=new T.Color().setRGB(R/255,G/255,B/255,T.SRGBColorSpace);
+ const k=new T.Mesh(f=='Ball'?new T.SphereGeometry(sx/2,32,20):new T.BoxGeometry(sx,sy,sz),m=='Neon'?new T.MeshBasicMaterial({color:c}):new T.MeshLambertMaterial({color:c}));k.position.set(-x,y,z);s.add(k)}
+const st=new T.BufferGeometry(),v=[];for(let i=0;i<1500;i++){const a=Math.random()*6.28,b=Math.random()*3-1.2;v.push(Math.cos(a)*300,b*150,Math.sin(a)*300)}st.setAttribute('position',new T.Float32BufferAttribute(v,3));const pts=new T.Points(st,new T.PointsMaterial({color:0xffffff,size:2}));s.add(pts);
+const ceu=['#8fd3ff','#ffd3ea','#4a1f22','#11102e'];
+window.foto=(m,x,y,z,lx,ly,lz)=>{s.background=new T.Color(ceu[m]);s.fog=new T.Fog(ceu[m],90,260);pts.visible=m==3;pts.position.set(0,y,z);pts.material.fog=false;cam.position.set(x,y,z);cam.lookAt(lx,ly,lz);r.render(s,cam);return r.domElement.toDataURL('image/jpeg',.93)};window.ok=1;
+</script></body>
