@@ -1,13 +1,15 @@
 # Obby dos 4 Mundos: publicar e divulgar
 
-## 1. Montar no Roblox Studio (computador)
-1. Novo lugar **Baseplate**. Apague `Baseplate` e `SpawnLocation`.
-2. `ServerScriptService` > **+** > **Script**. Cole todo o texto de `1-COLE-NO-ROBLOX.txt`.
-3. **Play**. Teste: pular, cair, tocar no vermelho, pegar a estrela, passar de fase.
+## 1. Abrir no Roblox Studio (computador)
+1. Baixe `MEU-OBBY.rbxlx` e abra com dois cliques. Já vem com os dois scripts, a luz e o visual. O mapa só aparece ao apertar **Play**.
+2. **Play**. Teste: pular, cair, tocar no vermelho, pegar a estrela, passar de fase.
    - Para testar só o gelo: no **Play**, abra Explorer > Workspace > Obby, veja a posição do `Checkpoint21` e mova seu personagem para lá. O progresso não conta assim, mas dá para sentir o chão.
-   - Escorregou demais ou de menos? No script, mude o `0.02` da linha `local LISO`. Número maior escorrega menos.
-4. Teste no celular: aba **Test** > **Device**.
+   - Escorregou demais ou de menos? No script `Obby`, mude o `0.02` da linha `local LISO`. Número maior escorrega menos.
+3. Teste no celular: aba **Test** > **Device**. Se ficar lento, em Lighting troque `LightingStyle` para `Soft`.
+4. *File > Publish to Roblox*. Se o jogo já existe, use *Publish to Roblox As* e escolha o jogo, para não criar outro.
 5. Depois de publicar, ative *Game Settings > Security > Enable Studio Access to API Services* e confira se a fase continua salva ao sair e voltar.
+
+**Prefere colar?** `1-COLE-NO-ROBLOX.txt` vai em ServerScriptService > Script e já funciona sozinho. Para ter um céu por mundo, cole também `Visual.client.luau` em StarterPlayer > StarterPlayerScripts > **LocalScript**.
 
 ## 2. Página do jogo
 **Nome:** Obby dos 4 Mundos
@@ -19,14 +21,14 @@
 > Seu progresso fica salvo.
 > Jogue no celular, tablet ou computador.
 
-**Imagens:** `icone.png` (512x512) e `capa.png` (1920x1080). São prévias do mapa em 3D, com céu colorido que não existe no jogo (lá o céu é o padrão do Roblox); troque por capturas do jogo no Studio assim que tiver.
+**Imagens:** `icone.png` (512x512) e `capa.png` (1920x1080). São desenhos em 3D feitos a partir do mapa, com luz parecida com a do jogo; troque por capturas do jogo no Studio assim que tiver.
 
 **Classificação:** responda ao questionário com sinceridade. O jogo não tem violência, sangue, compras nem itens aleatórios.
 
 **Público:** no começo, o jogo aparece para maiores de 16 com idade verificada. Para menores, veja os requisitos em Creator Hub > Publish Settings > Manage Audience.
 
 ## 3. Primeiro Short
-`short.mp4` é uma prévia do mapa, não uma gravação de partida. O ideal é trocar as cenas por gravações suas jogando.
+`short.mp4` é uma prévia do mapa antigo, sem o visual novo e sem o gelo, e não uma gravação de partida. O ideal é trocar as cenas por gravações suas jogando.
 
 **Títulos:**
 1. Criei um obby com 4 mundos no Roblox

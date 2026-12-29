@@ -23,8 +23,11 @@ local CONFIG = {
 
 local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
 
 local rng = Random.new(CONFIG.semente)
+local rngVisual = Random.new(CONFIG.semente + 1) -- separado, para a decoração não mudar os pulos
 local mapa = Instance.new("Folder")
 mapa.Name = "Obby"
 mapa.Parent = workspace
@@ -51,6 +54,7 @@ end
 
 local checkpoints = {}
 local estrelas = {}
+local festas = {} -- confete de cada checkpoint
 local sessoes = {} -- [Player] = { etapa, vitorias, estrelas = { [mundo] = true } }
 
 ---------------------------------------------------------------- peças
@@ -67,6 +71,32 @@ local function peca(nome, tamanho, posicao, cor)
 	return p
 end
 
+---------------------------------------------------------------- luz e céu
+do
+	-- usa o efeito que o lugar já tem, para não somar dois iguais
+	local function efeito(classe, valores)
+		local e = Lighting:FindFirstChildOfClass(classe) or Instance.new(classe)
+		for nome, valor in valores do
+			e[nome] = valor
+		end
+		e.Name = string.gsub(classe, "Effect$", "") -- nome fixo, usado pelo Visual.client
+		e.Parent = Lighting
+	end
+	Lighting.ClockTime = 15.5
+	Lighting.Brightness = 2.6
+	Lighting.Ambient = Color3.fromRGB(95, 95, 125)
+	Lighting.OutdoorAmbient = Color3.fromRGB(135, 140, 170)
+	Lighting.GlobalShadows = true
+	efeito("Atmosphere", { Density = 0.3, Offset = 0.2, Haze = 1.4, Glare = 0.2, Color = Color3.fromRGB(205, 225, 255), Decay = Color3.fromRGB(255, 200, 170) })
+	efeito("BloomEffect", { Intensity = 0.35, Size = 24, Threshold = 1.4 })
+	efeito("ColorCorrectionEffect", { Saturation = 0.12, Contrast = 0.06, TintColor = Color3.fromRGB(255, 250, 243) })
+	efeito("SunRaysEffect", { Intensity = 0.05, Spread = 0.6 })
+	local desfoque = Lighting:FindFirstChildOfClass("DepthOfFieldEffect")
+	if desfoque then
+		desfoque.Enabled = false -- borra os próximos pulos
+	end
+end
+
 local function corDaFase(fase)
 	local cores = tema(fase).cores
 	return cores[fase % #cores + 1]
@@ -80,6 +110,103 @@ local function enfeite(tamanho, posicao, cor, forma, material)
 	p.CanTouch = false
 	p.CanQuery = false
 	return p
+end
+
+-- Acabamento das peças do caminho: só aparência, sem colisão.
+local function detalhe(tamanho, posicao, cor, material, forma)
+	local p = enfeite(tamanho, posicao, cor, forma, material)
+	p.Name = "Detalhe"
+	p.CastShadow = false
+	return p
+end
+
+local ESCURO = Color3.fromRGB(35, 28, 50)
+local BRILHO = { -- cor de destaque de cada mundo; a última é a do gelo
+	Color3.fromRGB(255, 200, 60),
+	Color3.fromRGB(255, 110, 185),
+	Color3.fromRGB(255, 125, 40),
+	Color3.fromRGB(110, 235, 255),
+	Color3.fromRGB(170, 235, 255),
+}
+local NUVENS = {
+	Color3.fromRGB(255, 255, 255),
+	Color3.fromRGB(255, 215, 238),
+	Color3.fromRGB(120, 95, 100),
+	Color3.fromRGB(150, 130, 225),
+	Color3.fromRGB(235, 248, 255),
+}
+
+local function numeroDoTema(fase)
+	return fase == TOTAL and #MUNDOS + 1 or mundoDaFase(fase)
+end
+
+-- Embaixo de cada plataforma: o corpo e um detalhe próprio do mundo.
+local function acabamento(p, fase)
+	local n = numeroDoTema(fase)
+	local t, c = p.Size, p.Position
+	local function sob(largura, altura, comprimento, dx, dy, dz, cor, material)
+		return detalhe(Vector3.new(largura, altura, comprimento), Vector3.new(c.X + dx, c.Y - 0.5 - dy - altura / 2, c.Z + dz), cor, material)
+	end
+	if n == 1 then -- madeira com vigas
+		sob(t.X - 1, 0.8, t.Z - 1, 0, 0, 0, Color3.fromRGB(150, 98, 58), Enum.Material.Wood)
+		sob(0.8, 0.8, t.Z - 1, -t.X / 4, 0.8, 0, Color3.fromRGB(110, 70, 42), Enum.Material.Wood)
+		sob(0.8, 0.8, t.Z - 1, t.X / 4, 0.8, 0, Color3.fromRGB(110, 70, 42), Enum.Material.Wood)
+	elseif n == 2 then -- bolo com cobertura escorrendo
+		sob(t.X - 0.6, 1.8, t.Z - 0.6, 0, 0, 0, Color3.fromRGB(240, 200, 145), Enum.Material.SmoothPlastic)
+		for i = -1, 1 do
+			sob(t.X / 5, rngVisual:NextNumber(0.6, 1.5), 0.4, i * t.X / 3.2, 0, 0.2 - t.Z / 2, p.Color, Enum.Material.SmoothPlastic)
+		end
+	elseif n == 3 then -- rocha com lava por dentro
+		sob(t.X - 1, 0.35, t.Z - 1, 0, 0, 0, BRILHO[3], Enum.Material.Neon)
+		sob(t.X - 0.6, 1.5, t.Z - 0.6, 0, 0.35, 0, Color3.fromRGB(60, 46, 50), Enum.Material.Slate)
+		sob(t.X / 2, 1.5, t.Z / 2, 0, 1.85, 0, Color3.fromRGB(48, 36, 40), Enum.Material.Slate)
+	elseif n == 4 then -- plataforma voadora
+		sob(t.X - 0.6, 0.7, t.Z - 0.6, 0, 0, 0, ESCURO, Enum.Material.Metal)
+		sob(t.X / 2, 0.35, t.Z / 2, 0, 0.7, 0, BRILHO[4], Enum.Material.Neon)
+	else -- pingentes de gelo
+		sob(t.X - 0.8, 1, t.Z - 0.8, 0, 0, 0, Color3.fromRGB(120, 185, 225), Enum.Material.Ice)
+		for i = -1, 1 do
+			local altura = rngVisual:NextNumber(1.4, 3.2)
+			sob(0.9, altura, 0.9, i * t.X / 3.2, 0.6, 0.6 - t.Z / 2, Color3.fromRGB(215, 242, 255), Enum.Material.Ice)
+			sob(0.45, altura * 0.6, 0.45, i * t.X / 3.2, 0.6 + altura, 0.6 - t.Z / 2, Color3.fromRGB(215, 242, 255), Enum.Material.Ice)
+		end
+	end
+end
+
+-- Mar de nuvens bem abaixo do caminho, para não parecer vazio.
+local function nuvens(fase, y, inicio, fim)
+	local cor = NUVENS[numeroDoTema(fase)]
+	for _, lado in { -1, 1 } do
+		for z = inicio, fim, 45 do
+			local x, dz = lado * rngVisual:NextNumber(30, 75), rngVisual:NextNumber(-12, 12)
+			local tamanho = rngVisual:NextNumber(16, 26)
+			for i = -1, 1 do
+				local d = tamanho * (i == 0 and 1 or 0.7)
+				local n = detalhe(Vector3.new(d, d, d), Vector3.new(x + i * tamanho * 0.6, y - 34, z + dz + i * 4), cor, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+				n.Transparency = 0.15
+			end
+		end
+	end
+end
+
+local function particulas(suporte, cor, valores)
+	local e = Instance.new("ParticleEmitter")
+	e.Name = "Particulas"
+	e.Color = ColorSequence.new(cor)
+	e.LightEmission = 0.6
+	for nome, valor in valores do
+		e[nome] = valor
+	end
+	e.Parent = suporte
+	return e
+end
+
+local function luz(suporte, cor, alcance, forca)
+	local l = Instance.new("PointLight")
+	l.Color = cor
+	l.Range = alcance
+	l.Brightness = forca
+	l.Parent = suporte
 end
 
 -- Enfeites ao lado do caminho; não atrapalham os pulos.
@@ -159,13 +286,13 @@ local function sumirAoPisar(parte)
 			return
 		end
 		ocupada = true
-		parte.Transparency = 0.5
-		task.wait(0.7)
+		TweenService:Create(parte, TweenInfo.new(0.7), { Transparency = 0.75 }):Play() -- avisa que vai sumir
+		task.wait(0.75)
 		parte.Transparency = 1
 		parte.CanCollide = false
 		task.wait(2)
-		parte.Transparency = 0
 		parte.CanCollide = true
+		TweenService:Create(parte, TweenInfo.new(0.2), { Transparency = 0 }):Play()
 		ocupada = false
 	end)
 end
@@ -187,7 +314,9 @@ local function plataformas(fase, z, y, quantidade, largura, comprimento, subida,
 		)
 		p.Material = MUNDOS[mundoDaFase(fase)].material
 		if aoCriar then
-			aoCriar(p)
+			aoCriar(p) -- estas somem: ficam finas, sem o corpo embaixo
+		else
+			acabamento(p, fase)
 		end
 		z += comprimento
 	end
@@ -214,9 +343,13 @@ function TIPOS.lava(fase, z, y)
 	z += CONFIG.vao
 	local barreiras = 2 + mundoDaFase(fase)
 	local comprimento = 11 * (barreiras + 1)
-	peca("Chao", Vector3.new(10, 1, comprimento), Vector3.new(0, y, z + comprimento / 2), corDaFase(fase))
+	local chao = peca("Chao", Vector3.new(10, 1, comprimento), Vector3.new(0, y, z + comprimento / 2), corDaFase(fase))
+	chao.Material = MUNDOS[mundoDaFase(fase)].material
+	acabamento(chao, fase)
 	for i = 1, barreiras do
-		matarAoTocar(peca("Lava", Vector3.new(10, 1, 2), Vector3.new(0, y + 1, z + i * 11), Color3.new(1, 0, 0)))
+		local lava = peca("Lava", Vector3.new(10, 1, 2), Vector3.new(0, y + 1, z + i * 11), Color3.new(1, 0, 0))
+		matarAoTocar(lava)
+		particulas(lava, Color3.fromRGB(255, 150, 60), { Rate = 7, Lifetime = NumberRange.new(0.6, 1.1), Speed = NumberRange.new(2, 4), Size = NumberSequence.new(0.35, 0) })
 	end
 	return z + comprimento, y
 end
@@ -231,6 +364,9 @@ function TIPOS.gelo(fase, z, y)
 		local p = peca(nome, Vector3.new(largura, 1, comprimento), Vector3.new(x, y, z + comprimento / 2), escorrega and corDaFase(fase) or BRANCO)
 		p.Material = escorrega and Enum.Material.Ice or Enum.Material.Snow
 		p.CustomPhysicalProperties = escorrega and LISO or FIRME
+		if nome ~= "GeloFino" then
+			acabamento(p, fase)
+		end
 		z += comprimento
 		return p
 	end
@@ -255,8 +391,7 @@ function TIPOS.gelo(fase, z, y)
 	-- 3. gelo fino: some depois de pisar
 	for i = 1, 4 do
 		y += 1
-		local p = piso("Plataforma", 8, 8, i % 2 == 0 and 1.5 or -1.5, CONFIG.vao, false)
-		p.Name = "GeloFino"
+		local p = piso("GeloFino", 8, 8, i % 2 == 0 and 1.5 or -1.5, CONFIG.vao, false)
 		p.Color = Color3.fromRGB(200, 175, 255)
 		p.Material = Enum.Material.Glass
 		sumirAoPisar(p)
@@ -271,7 +406,7 @@ local function placa(suporte, texto)
 	local quadro = Instance.new("BillboardGui")
 	quadro.Name = "Placa"
 	quadro.Size = UDim2.new(0, 220, 0, 50)
-	quadro.StudsOffset = Vector3.new(0, 9, 0)
+	quadro.StudsOffset = Vector3.new(0, 14, 0)
 	quadro.MaxDistance = 150
 	local rotulo = Instance.new("TextLabel")
 	rotulo.Name = "Texto"
@@ -295,6 +430,25 @@ local function criarEstrela(mundo, z, y)
 	e.Shape = Enum.PartType.Ball
 	e.Material = Enum.Material.Neon
 	e.CanCollide = false
+	e.Transparency = 0.55 -- vira um brilho em volta do símbolo
+	local quadro = Instance.new("BillboardGui")
+	quadro.Name = "Simbolo"
+	quadro.Size = UDim2.new(4.5, 0, 4.5, 0)
+	quadro.LightInfluence = 0
+	quadro.MaxDistance = 200
+	local simbolo = Instance.new("TextLabel")
+	simbolo.Name = "Texto"
+	simbolo.Size = UDim2.new(1, 0, 1, 0)
+	simbolo.BackgroundTransparency = 1
+	simbolo.Text = "★"
+	simbolo.TextScaled = true
+	simbolo.TextColor3 = Color3.fromRGB(255, 230, 80)
+	simbolo.TextStrokeColor3 = Color3.fromRGB(150, 90, 0)
+	simbolo.TextStrokeTransparency = 0
+	simbolo.Parent = quadro
+	quadro.Parent = e
+	luz(e, e.Color, 14, 1.5)
+	particulas(e, e.Color, { Rate = 6, Lifetime = NumberRange.new(0.8, 1.4), Speed = NumberRange.new(1, 2), Size = NumberSequence.new(0.4, 0), SpreadAngle = Vector2.new(180, 180) })
 	estrelas[mundo] = e
 end
 
@@ -303,13 +457,39 @@ local function criarCheckpoint(numero, z, y)
 	c.Name = "Checkpoint" .. numero
 	c.Size = Vector3.new(14, 1, 12)
 	c.Position = Vector3.new(0, y, z + 6)
-	c.Color = numero == TOTAL + 1 and Color3.fromRGB(255, 205, 60) or Color3.fromRGB(80, 220, 130)
-	c.Material = Enum.Material.Neon
+	c.Color = Color3.fromRGB(238, 240, 250)
+	c.Material = Enum.Material.SmoothPlastic
 	c.Anchored = true
 	c.Neutral = true
 	c.Duration = 0
 	c.Parent = mapa
 	checkpoints[numero] = c
+
+	-- portal com a cor do mundo; dá para atravessar tudo
+	local cor = numero == TOTAL + 1 and Color3.fromRGB(255, 205, 60) or BRILHO[numeroDoTema(numero)]
+	local claro = Color3.fromRGB(250, 250, 255)
+	detalhe(Vector3.new(13, 1.2, 11), Vector3.new(0, y - 1.1, z + 6), ESCURO)
+	detalhe(Vector3.new(9, 0.1, 8), Vector3.new(0, y + 0.53, z + 6), ESCURO)
+	detalhe(Vector3.new(8.2, 0.1, 7.2), Vector3.new(0, y + 0.57, z + 6), cor:Lerp(ESCURO, 0.25))
+	for _, lado in { -1, 1 } do
+		detalhe(Vector3.new(0.5, 0.3, 12), Vector3.new(lado * 6.75, y + 0.6, z + 6), cor, Enum.Material.Neon)
+		detalhe(Vector3.new(1.2, 10, 1.2), Vector3.new(lado * 6.4, y + 5.5, z + 6), claro)
+		detalhe(Vector3.new(1.5, 0.6, 1.5), Vector3.new(lado * 6.4, y + 3, z + 6), cor, Enum.Material.Neon)
+		detalhe(Vector3.new(1.5, 0.6, 1.5), Vector3.new(lado * 6.4, y + 8, z + 6), cor, Enum.Material.Neon)
+	end
+	detalhe(Vector3.new(15, 1.4, 1.6), Vector3.new(0, y + 11.2, z + 6), claro)
+	local faixa = detalhe(Vector3.new(12, 0.4, 1.8), Vector3.new(0, y + 10.4, z + 6), cor, Enum.Material.Neon)
+	luz(faixa, cor, 18, 1)
+	festas[numero] = particulas(faixa, cor, {
+		Enabled = false,
+		Rate = 90,
+		Lifetime = NumberRange.new(1, 1.6),
+		Speed = NumberRange.new(5, 10),
+		Size = NumberSequence.new(0.5, 0.2),
+		Acceleration = Vector3.new(0, -12, 0),
+		SpreadAngle = Vector2.new(70, 70),
+		Rotation = NumberRange.new(0, 360),
+	})
 	return z + 12
 end
 
@@ -326,7 +506,9 @@ do
 			placa(checkpoints[fase], "Mundo " .. mundo .. ": " .. MUNDOS[mundo].nome)
 			criarEstrela(mundo, z + CONFIG.vao + 3.5, y) -- ao lado da primeira plataforma
 		end
+		local yInicio = y
 		z, y = TIPOS[final and "gelo" or ORDEM[(fase - 1) % #ORDEM + 1]](fase, z, y)
+		nuvens(fase, yInicio, inicio, z)
 		if final then
 			for i = 1, 6 do -- a fase é longa: mais enfeites, dos dois lados
 				enfeiteDeGelo((i % 2 == 0 and 1 or -1) * rng:NextNumber(28, 38), y, inicio + (z - inicio) * i / 7, GELO.cores[i // 2 % 2 + 1])
@@ -430,6 +612,93 @@ local function salvar(jogador)
 end
 
 ---------------------------------------------------------------- tela e placar
+local function texto(nome, pai, posicao, tamanho, alinhamento, maximo)
+	local t = Instance.new("TextLabel")
+	t.Name = nome
+	t.Position = posicao
+	t.Size = tamanho
+	t.BackgroundTransparency = 1
+	t.TextColor3 = Color3.new(1, 1, 1)
+	t.Font = Enum.Font.GothamBold
+	t.TextScaled = true
+	t.TextXAlignment = alinhamento
+	local limite = Instance.new("UITextSizeConstraint")
+	limite.MaxTextSize = maximo
+	limite.Parent = t
+	t.Parent = pai
+	return t
+end
+
+local function arredondar(pai, raio)
+	local canto = Instance.new("UICorner")
+	canto.CornerRadius = raio
+	canto.Parent = pai
+end
+
+local function pegarTela(jogador)
+	local telas = jogador:FindFirstChildOfClass("PlayerGui")
+	if not telas then
+		return nil
+	end
+	local pronta = telas:FindFirstChild("ObbyTela")
+	if pronta then
+		return pronta
+	end
+	local tela = Instance.new("ScreenGui")
+	tela.Name = "ObbyTela"
+	tela.ResetOnSpawn = false
+
+	local cartao = Instance.new("Frame")
+	cartao.Name = "Cartao"
+	cartao.AnchorPoint = Vector2.new(0.5, 0)
+	cartao.Position = UDim2.new(0.5, 0, 0, 8)
+	cartao.Size = UDim2.new(0.6, 0, 0, 58)
+	cartao.BackgroundColor3 = ESCURO
+	cartao.BackgroundTransparency = 0.15
+	arredondar(cartao, UDim.new(0, 12))
+	local limite = Instance.new("UISizeConstraint")
+	limite.MinSize = Vector2.new(270, 58)
+	limite.MaxSize = Vector2.new(420, 58)
+	limite.Parent = cartao
+	texto("Mundo", cartao, UDim2.new(0, 14, 0, 8), UDim2.new(0.35, -14, 0, 24), Enum.TextXAlignment.Left, 20)
+	local pontos = texto("Estrelas", cartao, UDim2.new(0.35, 0, 0, 8), UDim2.new(0.3, 0, 0, 24), Enum.TextXAlignment.Center, 20)
+	pontos.TextColor3 = Color3.fromRGB(255, 225, 60)
+	texto("Fase", cartao, UDim2.new(0.65, 0, 0, 8), UDim2.new(0.35, -14, 0, 24), Enum.TextXAlignment.Right, 18)
+	local trilho = Instance.new("Frame")
+	trilho.Name = "Trilho"
+	trilho.Position = UDim2.new(0, 14, 0, 39)
+	trilho.Size = UDim2.new(1, -28, 0, 8)
+	trilho.BackgroundColor3 = Color3.fromRGB(85, 78, 110)
+	trilho.BorderSizePixel = 0
+	arredondar(trilho, UDim.new(1, 0))
+	local barra = Instance.new("Frame")
+	barra.Name = "Barra"
+	barra.Size = UDim2.new(0, 0, 1, 0)
+	barra.BorderSizePixel = 0
+	arredondar(barra, UDim.new(1, 0))
+	barra.Parent = trilho
+	trilho.Parent = cartao
+	cartao.Parent = tela
+
+	local aviso = texto("Aviso", tela, UDim2.new(0.5, 0, 0, 80), UDim2.new(0.8, 0, 0, 44), Enum.TextXAlignment.Center, 40)
+	aviso.AnchorPoint = Vector2.new(0.5, 0)
+	aviso.TextTransparency = 1
+	local contorno = Instance.new("UIStroke")
+	contorno.Name = "Contorno"
+	contorno.Color = ESCURO
+	contorno.Thickness = 3
+	contorno.Transparency = 1
+	contorno.Parent = aviso
+
+	local som = Instance.new("Sound")
+	som.Name = "Som"
+	som.SoundId = "rbxasset://sounds/electronicpingshort.wav" -- som que já vem no Roblox
+	som.Volume = 0.4
+	som.Parent = tela
+	tela.Parent = telas
+	return tela
+end
+
 local function atualizarTela(jogador)
 	local sessao = sessoes[jogador]
 	if not sessao then
@@ -441,36 +710,55 @@ local function atualizarTela(jogador)
 		placar["Vitórias"].Value = sessao.vitorias
 		placar.Estrelas.Value = #listaDeEstrelas(sessao.estrelas)
 	end
-	local telas = jogador:FindFirstChildOfClass("PlayerGui")
-	if not telas then
+	jogador:SetAttribute("Tema", numeroDoTema(sessao.etapa)) -- o Visual.client troca o céu
+	local tela = pegarTela(jogador)
+	if not tela then
 		return
 	end
-	local tela = telas:FindFirstChild("ObbyTela")
+	local feitas = #listaDeEstrelas(sessao.estrelas)
+	local cor = BRILHO[numeroDoTema(sessao.etapa)]
+	tela.Cartao.Mundo.Text = tema(sessao.etapa).nome
+	tela.Cartao.Mundo.TextColor3 = cor
+	tela.Cartao.Fase.Text = string.format("Fase %d de %d", sessao.etapa, TOTAL)
+	tela.Cartao.Estrelas.Text = string.rep("★", feitas) .. string.rep("☆", #MUNDOS - feitas)
+	tela.Cartao.Trilho.Barra.BackgroundColor3 = cor
+	TweenService:Create(tela.Cartao.Trilho.Barra, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Size = UDim2.new((sessao.etapa - 1) / TOTAL, 0, 1, 0),
+	}):Play()
+end
+
+-- Mensagem curta no alto da tela, com som só para este jogador.
+local avisos = setmetatable({}, { __mode = "k" })
+local function avisar(jogador, mensagem, cor, tom)
+	local tela = pegarTela(jogador)
 	if not tela then
-		tela = Instance.new("ScreenGui")
-		tela.Name = "ObbyTela"
-		tela.ResetOnSpawn = false
-		local texto = Instance.new("TextLabel")
-		texto.Name = "Texto"
-		texto.AnchorPoint = Vector2.new(0.5, 0)
-		texto.Position = UDim2.new(0.5, 0, 0, 8)
-		texto.Size = UDim2.new(0.6, 0, 0, 40)
-		texto.BackgroundTransparency = 0.4
-		texto.BackgroundColor3 = Color3.fromRGB(20, 24, 40)
-		texto.TextColor3 = Color3.new(1, 1, 1)
-		texto.Font = Enum.Font.GothamBold
-		texto.TextScaled = true
-		texto.Parent = tela
-		tela.Parent = telas
+		return
 	end
-	tela.Texto.Text = string.format(
-		"%s | Fase %d de %d | Estrelas %d de %d",
-		tema(sessao.etapa).nome,
-		sessao.etapa,
-		TOTAL,
-		#listaDeEstrelas(sessao.estrelas),
-		#MUNDOS
-	)
+	local vez = (avisos[jogador] or 0) + 1
+	avisos[jogador] = vez
+	local aviso = tela.Aviso
+	aviso.Text = mensagem
+	aviso.TextColor3 = cor
+	aviso.TextTransparency = 0
+	aviso.Contorno.Transparency = 0
+	aviso.Position = UDim2.new(0.5, 0, 0, 92)
+	TweenService:Create(aviso, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 0, 0, 80) }):Play()
+	tela.Som.PlaybackSpeed = tom
+	tela.Som:Play()
+	task.delay(1.6, function()
+		if avisos[jogador] == vez and aviso.Parent then
+			TweenService:Create(aviso, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
+			TweenService:Create(aviso.Contorno, TweenInfo.new(0.3), { Transparency = 1 }):Play()
+		end
+	end)
+end
+
+local function festejar(numero)
+	local confete = festas[numero]
+	confete.Enabled = true
+	task.delay(0.4, function()
+		confete.Enabled = false
+	end)
 end
 
 ---------------------------------------------------------------- progresso
@@ -484,6 +772,8 @@ local function chegou(jogador, numero)
 		sessao.etapa = 1
 		jogador.RespawnLocation = checkpoints[1]
 		atualizarTela(jogador)
+		festejar(numero)
+		avisar(jogador, "Você venceu!", Color3.fromRGB(255, 225, 60), 1.5)
 		task.spawn(salvar, jogador)
 		task.wait(2)
 		if jogador.Parent then
@@ -494,6 +784,9 @@ local function chegou(jogador, numero)
 	sessao.etapa = numero
 	jogador.RespawnLocation = checkpoints[numero]
 	atualizarTela(jogador)
+	festejar(numero)
+	local novo = numeroDoTema(numero) ~= numeroDoTema(numero - 1)
+	avisar(jogador, novo and tema(numero).nome .. "!" or "Fase " .. numero, BRILHO[numeroDoTema(numero)], novo and 1.25 or 1)
 end
 
 for numero, checkpoint in checkpoints do
@@ -514,6 +807,7 @@ for mundo, estrela in estrelas do
 		if sessao and not sessao.estrelas[mundo] then
 			sessao.estrelas[mundo] = true
 			atualizarTela(jogador)
+			avisar(jogador, "Estrela encontrada!", Color3.fromRGB(255, 225, 60), 1.8)
 		end
 	end)
 end

@@ -1,0 +1,10 @@
+{
+  "name": "MEU-OBBY",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": { "$properties": { "StreamingEnabled": false } },
+    "Lighting": { "$properties": { "LightingStyle": "Realistic", "PrioritizeLightingQuality": false, "GlobalShadows": true, "ClockTime": 9.5, "EnvironmentDiffuseScale": 1, "EnvironmentSpecularScale": 1, "ShadowSoftness": 0.25 } },
+    "ServerScriptService": { "Obby": { "$path": "Obby.server.luau" } },
+    "StarterPlayer": { "StarterPlayerScripts": { "Visual": { "$path": "Visual.client.luau" } } }
+  }
+}

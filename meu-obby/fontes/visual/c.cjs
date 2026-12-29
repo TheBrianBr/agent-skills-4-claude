@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();for(const[u,o,w,h]of[['hud.html','hud',960,540],['capa.html','capa',1920,1080],['capa.html#icone','icone',512,512]]){const p=await b.newPage({viewport:{width:w,height:h}});await p.goto(`file://${__dirname}/${u}`);await p.waitForTimeout(400);await p.screenshot({path:o+'.png'})}await b.close()})()
