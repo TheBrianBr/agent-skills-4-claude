@@ -18,7 +18,7 @@ export function cor(c) {
   }
   return cache.get(c);
 }
-export const misturar = (a, b, p) => { a = cor(a); b = cor(b); return a.map((v, i) => Math.round(mix(v, b[i], p))); };
+export const misturar = (a, b, p) => { a = cor(a); b = cor(b); p = lim(p); return a.map((v, i) => Math.round(mix(v, b[i], p))); };
 
 const LETRAS = {
   A: '01110100011000111111100011000110001', B: '11110100011000111110100011000111110', C: '01111100001000010000100001000001111',
@@ -55,7 +55,7 @@ export function quebrar(s, max, e = 1) {
 }
 
 export class Tela {
-  constructor(w, h) { this.w = w; this.h = h; this.b = Buffer.alloc(w * h * 3); }
+  constructor(w, h) { this.w = w; this.h = h; this.b = new Uint8Array(w * h * 3); }
   px(x, y, c, a = 1) {
     x = Math.round(x); y = Math.round(y);
     if (x < 0 || y < 0 || x >= this.w || y >= this.h || a <= 0) return;
@@ -93,7 +93,7 @@ export class Tela {
     return y + l.length * 11 * e;
   }
   escurecer(p) { if (p > 0) for (let i = 0; i < this.b.length; i++) this.b[i] *= 1 - lim(p); }
-  tremer(dx, dy) { dx = Math.round(dx); dy = Math.round(dy); if (!dx && !dy) return; const c = Buffer.from(this.b); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const o = (lim(y + dy, 0, this.h - 1) * this.w + lim(x + dx, 0, this.w - 1)) * 3; c.copy(this.b, (y * this.w + x) * 3, o, o + 3); } }
+  tremer(dx, dy) { dx = Math.round(dx); dy = Math.round(dy); if (!dx && !dy) return; const c = this.b.slice(); for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) { const o = (lim(y + dy, 0, this.h - 1) * this.w + lim(x + dx, 0, this.w - 1)) * 3; const i = (y * this.w + x) * 3; this.b[i] = c[o]; this.b[i + 1] = c[o + 1]; this.b[i + 2] = c[o + 2]; } }
 }
 
 // Personagem original, feito de blocos. (x, y) é o ponto entre os pés.
@@ -110,12 +110,24 @@ export function boneco(T, x, y, { e = 2, acao = 'parado', t = 0, roupa = '#ff7a3
   if (falando && Math.floor(t * 9) % 2) r(1, -15 + sobe, 2, 1, '#8b2f3f');
 }
 
+// Faixa de explicação no rodapé, com número da etapa e barra de progresso.
+export function etapa(T, i, total, texto, q, c) {
+  const { w, h } = T, y = Math.round(h * .82), cabe = e => { const L = quebrar(texto, w - 54, e); return y + (L.length - 1) * 11 * e + 7 * e <= h - 10 ? L : null; }, e = cabe(2) ? 2 : 1, L = cabe(2) ?? quebrar(texto, w - 54, 1);
+  T.ret(0, y - 9, w, h - y + 9, '#17131f', .93); T.texto(String(i + 1), 14, y, c, { e: 3 }); let n = Math.floor(q * 30);
+  L.forEach((l, k) => { if (n > 0) T.texto(l, 40, y + k * 11 * e, '#ffffff', { e, mostrar: n }); n -= [...l].length; });
+  for (let k = 0; k < total; k++) T.ret(14 + k * ((w - 28) / total), h - 5, (w - 28) / total - 3, 2, '#ffffff', k <= i ? .9 : .25);
+}
+// Etiqueta com linha apontando para um ponto do desenho.
+export function etiqueta(T, texto, x, y, ax, ay, a = 1) { if (a <= 0) return; const L = largura(normal(texto)) + 6; x = lim(x, L + 2, T.w - 3); T.linha(ax, ay, x - L / 2, y + 4, '#ffffff', a); T.circ(ax, ay, 2, '#ffffff', a); T.ret(x - L, y - 4, L + 2, 15, '#17131f', a * .92); T.texto(texto, x - 2, y, '#ffffff', { alin: 'dir', a }); }
+
 // ---------- som ----------
 const R = 44100, nota = k => 440 * 2 ** ((k - 69) / 12);
 export const CLIMAS = {
   aventura: { bpm: 140, baixo: .3, acordes: [[60, 64, 67, 72], [67, 71, 74, 79], [57, 60, 64, 69], [65, 69, 72, 77]], bateria: 1, onda: 1 },
   noite: { bpm: 92, baixo: .4, acordes: [[57, 60, 64, 67], [53, 57, 60, 64], [60, 64, 67, 71], [55, 59, 62, 65]], bateria: .6, onda: 0 },
   misterio: { bpm: 70, baixo: .5, acordes: [[57, 60, 64, 69], [56, 59, 64, 68], [53, 57, 60, 65], [52, 56, 59, 64]], bateria: 0, onda: 0 },
+  ciencia: { bpm: 104, baixo: .3, acordes: [[60, 64, 67, 71], [62, 65, 69, 72], [57, 60, 64, 67], [65, 69, 72, 76]], bateria: .35, onda: 0 },
+  tarde: { bpm: 84, baixo: .35, acordes: [[65, 69, 72, 76], [64, 67, 71, 74], [62, 65, 69, 72], [60, 64, 67, 71]], bateria: .3, onda: 0 },
   arcade: { bpm: 156, baixo: .32, acordes: [[57, 60, 64, 69], [53, 57, 60, 65], [60, 64, 67, 72], [55, 59, 62, 67]], bateria: 1, onda: 1 },
 };
 export function audio(dur, clima, eventos, semente = 1) {
@@ -136,17 +148,23 @@ export function audio(dur, clima, eventos, semente = 1) {
   }
   const varre = (a, z, d, v, q = 1) => p => { const f = a + (z - a) * p / d / 2; return (q ? quad : seno)(f, p) * v * Math.exp(-p * 4 / d) * Math.min(1, p * 400); };
   const ruido = (d, v, k) => { let u = 0; return p => (u += ((r() * 2 - 1) - u) * k) * v * Math.exp(-p * 5 / d); };
-  const SONS = {
+  const SONS = { // 22 efeitos
     pulo: [.18, () => varre(260, 700, .18, .22)], moeda: [.3, () => p => quad(p < .07 ? 988 : 1319, p) * .2 * Math.exp(-p * 9)], blip: [.05, () => { const f = 380 + r() * 120; return p => quad(f, p) * .12 * Math.exp(-p * 50); }],
     impacto: [.35, () => { const u = ruido(.35, .7, .25); return p => u(p) + Math.sin(6.28 * (45 * p + 4 * (1 - Math.exp(-p * 20)))) * .6 * Math.exp(-p * 10); }],
     explosao: [.6, () => ruido(.6, 1, .18)], vento: [1.2, () => { const u = ruido(9, .5, .05); return p => u(p) * Math.sin(3.14 * Math.min(1, p / 1.2)); }], sino: [1.6, () => p => (seno(880, p) + .5 * seno(2217, p) + .3 * seno(1320, p)) * .16 * Math.exp(-p * 3)],
     laser: [.16, () => varre(1400, 200, .16, .16)], vitoria: [.9, () => p => { const k = Math.min(3, Math.floor(p / .11)), q = p - k * .11; return quad(nota([72, 76, 79, 84][k]), p) * .2 * Math.exp(-q * 4); }], trovao: [1.8, () => ruido(1.8, 1.6, .04)],
+    gota: [.2, () => p => seno(500 + 900 * p / .2, p) * .2 * Math.exp(-p * 22)], bolha: [.16, () => { const f = 220 + r() * 260; return p => seno(f + 700 * p, p) * .16 * Math.sin(3.14 * Math.min(1, p / .16)); }],
+    passo: [.07, () => ruido(.07, .6, .12)], clique: [.03, () => p => quad(1900, p) * .12 * Math.exp(-p * 160)], tecla: [.05, () => ruido(.05, .25, .5)], erro: [.4, () => p => quad(p < .16 ? 196 : 147, p) * .18 * Math.exp(-(p % .16) * 5)],
+    alarme: [.8, () => p => quad(Math.floor(p / .2) % 2 ? 660 : 880, p) * .13], coracao: [.5, () => p => Math.sin(6.28 * 52 * p) * .7 * (Math.exp(-p * 20) + (p > .2 ? .7 * Math.exp(-(p - .2) * 20) : 0))],
+    fogo: [1.5, () => { const u = ruido(9, .35, .3); return p => u(p) * (r() > .985 ? 3 : .5) * Math.sin(3.14 * Math.min(1, p / 1.5)); }], motor: [1, () => p => quad(55 + 45 * p, p) * .14 * Math.sin(3.14 * Math.min(1, p))],
+    subida: [.8, () => p => quad(220 * 2 ** (p * 2.5), p) * .12 * Math.min(1, p * 8) * Math.min(1, (.8 - p) * 12)], queda: [.7, () => p => quad(880 * 2 ** (-p * 3.2), p) * .14 * Math.min(1, (.7 - p) * 12)],
   };
   for (const [t, nome] of eventos) { const s = SONS[nome]; if (!s) throw new Error(`som desconhecido: ${nome}`); if (t < dur) por(fx, t, s[0], s[1]()); }
   // a música abaixa um pouco quando há efeito, e tudo termina suave
   let env = 0, pico = 0; const o = new Float32Array(n);
   for (let i = 0; i < n; i++) { env = Math.max(Math.abs(fx[i]), env * .9998); o[i] = (mus[i] * (1 - .5 * Math.min(1, env * 3)) + fx[i] * 1.3) * Math.min(1, (n - i) / R / .5, i / 400); pico = Math.max(pico, Math.abs(o[i])); }
-  const w = Buffer.alloc(44 + n * 2); w.write('RIFF', 0); w.writeUInt32LE(36 + n * 2, 4); w.write('WAVEfmt ', 8); w.writeUInt32LE(16, 16); w.writeUInt16LE(1, 20); w.writeUInt16LE(1, 22); w.writeUInt32LE(R, 24); w.writeUInt32LE(R * 2, 28); w.writeUInt16LE(2, 32); w.writeUInt16LE(16, 34); w.write('data', 36); w.writeUInt32LE(n * 2, 40);
-  for (let i = 0; i < n; i++) w.writeInt16LE(Math.round(o[i] / (pico || 1) * 29000), 44 + i * 2);
+  const w = new Uint8Array(44 + n * 2), v = new DataView(w.buffer), txt = (q, p) => [...q].forEach((k, i) => { w[p + i] = k.charCodeAt(0); });
+  txt('RIFF', 0); v.setUint32(4, 36 + n * 2, true); txt('WAVEfmt ', 8); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, R, true); v.setUint32(28, R * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); txt('data', 36); v.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.round(o[i] / (pico || 1) * 29000), true);
   return w;
 }

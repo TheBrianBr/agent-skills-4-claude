@@ -16,6 +16,8 @@ Para um jogo ou vídeo pronto, comece por `guias/modelos-prontos/GUIA.md`: obby 
 
 Para animação em pixel art, leia `guias/animacao-pixel/GUIA.md`.
 
+Para criar um jogo com vários agentes e juízes e transformar isso em vídeos, leia `guias/empresa-de-ias/GUIA.md`.
+
 | Especialista | O que faz |
 |---|---|
 | `animador-de-video` | Cria vídeos animados por código com Remotion (React), como textos animados, explicações, gráficos, intros e vídeos de produto |
