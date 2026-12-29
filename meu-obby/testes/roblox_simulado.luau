@@ -5,6 +5,7 @@ Vector3={new=function(x,y,z) return {X=x,Y=y,Z=z} end} Vector2={new=function() r
 Color3={new=function(r,g,b) return {(r or 0)*255,(g or 0)*255,(b or 0)*255} end,fromRGB=function(r,g,b) return {r,g,b} end,fromHSV=function() return {} end}
 Enum=setmetatable({},{__index=function() return setmetatable({},{__index=function(_,k) return k end}) end})
 Random={new=function() return {NextNumber=function(_,a,b) return a+(b-a)*math.random() end} end}
+PhysicalProperties={new=function(_,f) return {atrito=f} end} NumberRange={new=function() return {} end} NumberSequence=NumberRange
 local agora, fila = 0, {}
 task={spawn=function(f,...) local co=type(f)=="thread" and f or coroutine.create(f) local ok,e=coroutine.resume(co,...) if not ok then error(debug.traceback(co,e)) end end,
  wait=function(s) table.insert(fila,{t=agora+(s or 0),co=coroutine.running()}) coroutine.yield() return s end}

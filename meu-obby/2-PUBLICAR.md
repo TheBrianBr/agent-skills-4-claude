@@ -4,6 +4,8 @@
 1. Novo lugar **Baseplate**. Apague `Baseplate` e `SpawnLocation`.
 2. `ServerScriptService` > **+** > **Script**. Cole todo o texto de `1-COLE-NO-ROBLOX.txt`.
 3. **Play**. Teste: pular, cair, tocar no vermelho, pegar a estrela, passar de fase.
+   - Para testar só o gelo: no **Play**, abra Explorer > Workspace > Obby, veja a posição do `Checkpoint21` e mova seu personagem para lá. O progresso não conta assim, mas dá para sentir o chão.
+   - Escorregou demais ou de menos? No script, mude o `0.02` da linha `local LISO`. Número maior escorrega menos.
 4. Teste no celular: aba **Test** > **Device**.
 5. Depois de publicar, ative *Game Settings > Security > Enable Studio Access to API Services* e confira se a fase continua salva ao sair e voltar.
 
@@ -11,7 +13,7 @@
 **Nome:** Obby dos 4 Mundos
 
 **Descrição:**
-> Pule por 20 fases em 4 mundos: Escola, Doces, Vulcão e Espaço!
+> Passe por 21 fases: Escola, Doces, Vulcão, Espaço e uma fase final no gelo, onde o chão escorrega!
 > Cada mundo é mais longo que o anterior.
 > Encontre as 4 estrelas escondidas.
 > Seu progresso fica salvo.
@@ -32,7 +34,7 @@
 3. Fiz meu primeiro jogo no Roblox
 
 **Descrição:**
-> Meu obby no Roblox tem 20 fases: Escola, Doces, Vulcão e Espaço. Em qual você caiu?
+> Meu obby no Roblox tem 21 fases: Escola, Doces, Vulcão, Espaço e uma final no gelo. Em qual você caiu?
 > Jogue: [cole aqui o link de compartilhamento do jogo]
 > #Roblox #Obby #RobloxStudio
 

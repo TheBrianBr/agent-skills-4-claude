@@ -1,7 +1,7 @@
 --!nonstrict
 --[[
 OBBY DOS 4 MUNDOS - um único script
-Escola, Doces, Vulcão e Espaço: 20 fases e 4 estrelas escondidas
+Escola, Doces, Vulcão e Espaço, 4 estrelas escondidas e uma fase final no gelo: 21 fases
 
 COMO USAR
 1. No Roblox Studio, crie um lugar "Baseplate" e apague a peça Baseplate e o SpawnLocation.
@@ -13,7 +13,7 @@ COMO USAR
 ]]
 
 local CONFIG = {
-	fases = 20,
+	fases = 20, -- fases dos 4 mundos; a fase de gelo vem depois delas
 	vao = 6, -- distância entre plataformas (máximo seguro: 7)
 	subida = 3, -- altura de cada degrau (máximo seguro: 4)
 	semente = 2026, -- troque para mudar o mapa
@@ -37,8 +37,16 @@ local MUNDOS = {
 }
 local FASES_POR_MUNDO = CONFIG.fases // #MUNDOS
 
+-- A fase final fica depois dos mundos, para não mudar o mapa nem o progresso salvo das outras.
+local GELO = { nome = "Gelo", cores = { Color3.fromRGB(150, 220, 255), Color3.fromRGB(190, 240, 255) }, material = Enum.Material.Ice }
+local TOTAL = CONFIG.fases + 1
+
 local function mundoDaFase(fase)
 	return math.clamp((fase - 1) // FASES_POR_MUNDO + 1, 1, #MUNDOS)
+end
+
+local function tema(fase)
+	return fase == TOTAL and GELO or MUNDOS[mundoDaFase(fase)]
 end
 
 local checkpoints = {}
@@ -60,7 +68,7 @@ local function peca(nome, tamanho, posicao, cor)
 end
 
 local function corDaFase(fase)
-	local cores = MUNDOS[mundoDaFase(fase)].cores
+	local cores = tema(fase).cores
 	return cores[fase % #cores + 1]
 end
 
@@ -98,6 +106,40 @@ local ENFEITES = {
 		enfeite(Vector3.new(17, 0.5, 3), Vector3.new(x, y + 4, z), Color3.fromRGB(255, 235, 180), nil, Enum.Material.Neon)
 	end,
 }
+
+local BRANCO = Color3.fromRGB(245, 250, 255)
+
+local function enfeiteDeGelo(x, y, z, cor)
+	if x < 0 then -- pinheiro com neve
+		enfeite(Vector3.new(2, 6, 2), Vector3.new(x, y - 7, z), Color3.fromRGB(110, 75, 50), nil, Enum.Material.Wood)
+		for i = 0, 3 do
+			local lado = 13 - i * 3
+			enfeite(Vector3.new(lado, 3, lado), Vector3.new(x, y - 3 + i * 4, z), Color3.fromRGB(60, 130, 105))
+			enfeite(Vector3.new(lado, 1, lado), Vector3.new(x, y - 1 + i * 4, z), BRANCO, nil, Enum.Material.Snow)
+		end
+	else -- cristais
+		for i, altura in { 20, 13, 9 } do
+			local c = enfeite(Vector3.new(4, altura, 4), Vector3.new(x + (i - 2) * 4, y - 10 + altura / 2, z + (i % 2) * 3), cor, nil, Enum.Material.Glass)
+			c.Transparency = 0.2
+			c.Orientation = Vector3.new(0, 45, (2 - i) * 12)
+		end
+	end
+end
+
+local function nevar(y, inicio, fim)
+	local nuvem = enfeite(Vector3.new(60, 1, fim - inicio), Vector3.new(0, y + 45, (inicio + fim) / 2), BRANCO)
+	nuvem.Name = "Neve"
+	nuvem.Transparency = 1
+	nuvem.CastShadow = false
+	local neve = Instance.new("ParticleEmitter")
+	neve.EmissionDirection = Enum.NormalId.Bottom
+	neve.Rate = 70
+	neve.Lifetime = NumberRange.new(7, 9)
+	neve.Speed = NumberRange.new(7, 9)
+	neve.Size = NumberSequence.new(0.5)
+	neve.SpreadAngle = Vector2.new(12, 12)
+	neve.Parent = nuvem
+end
 
 local function matarAoTocar(parte)
 	parte.Color = Color3.fromRGB(255, 50, 40)
@@ -179,6 +221,49 @@ function TIPOS.lava(fase, z, y)
 	return z + comprimento, y
 end
 
+-- Fase final. Azul escorrega; branco é firme; lilás some; vermelho elimina.
+local LISO = PhysicalProperties.new(0.9, 0.02, 0, 100, 1) -- 0.02 é o atrito: aumente para escorregar menos
+local FIRME = PhysicalProperties.new(0.9, 0.6, 0, 100, 1)
+
+function TIPOS.gelo(fase, z, y)
+	local function piso(nome, largura, comprimento, x, vao, escorrega)
+		z += vao
+		local p = peca(nome, Vector3.new(largura, 1, comprimento), Vector3.new(x, y, z + comprimento / 2), escorrega and corDaFase(fase) or BRANCO)
+		p.Material = escorrega and Enum.Material.Ice or Enum.Material.Snow
+		p.CustomPhysicalProperties = escorrega and LISO or FIRME
+		z += comprimento
+		return p
+	end
+
+	-- 1. aprender a escorregar: pulos curtos em blocos grandes
+	for i = 1, 3 do
+		y += 1
+		piso("Plataforma", 11, 13, i % 2 == 0 and 2 or -2, 5, true)
+	end
+	piso("Plataforma", 10, 8, 0, 5, false) -- descanso
+
+	-- 2. ziguezague entre paredes de gelo vermelho
+	local espaco, paredes = 14, 4
+	local inicio = z + 5
+	piso("Chao", 16, espaco * (paredes + 1), 0, 5, true)
+	for i = 1, paredes do
+		local lado = i % 2 == 0 and 1 or -1
+		matarAoTocar(peca("GeloVermelho", Vector3.new(9, 9, 1.5), Vector3.new(lado * 3.5, y + 5, inicio + i * espaco), Color3.new(1, 0, 0)))
+	end
+	piso("Plataforma", 10, 8, 0, 5, false) -- descanso
+
+	-- 3. gelo fino: some depois de pisar
+	for i = 1, 4 do
+		y += 1
+		local p = piso("Plataforma", 8, 8, i % 2 == 0 and 1.5 or -1.5, CONFIG.vao, false)
+		p.Name = "GeloFino"
+		p.Color = Color3.fromRGB(200, 175, 255)
+		p.Material = Enum.Material.Glass
+		sumirAoPisar(p)
+	end
+	return z, y
+end
+
 local ORDEM = { "pulos", "escada", "lava", "estreito", "sumir" }
 
 ---------------------------------------------------------------- mapa
@@ -218,7 +303,7 @@ local function criarCheckpoint(numero, z, y)
 	c.Name = "Checkpoint" .. numero
 	c.Size = Vector3.new(14, 1, 12)
 	c.Position = Vector3.new(0, y, z + 6)
-	c.Color = numero == CONFIG.fases + 1 and Color3.fromRGB(255, 205, 60) or Color3.fromRGB(80, 220, 130)
+	c.Color = numero == TOTAL + 1 and Color3.fromRGB(255, 205, 60) or Color3.fromRGB(80, 220, 130)
 	c.Material = Enum.Material.Neon
 	c.Anchored = true
 	c.Neutral = true
@@ -231,20 +316,31 @@ end
 do
 	local z, y = 0, 20
 	z = criarCheckpoint(1, z, y)
-	for fase = 1, CONFIG.fases do
+	for fase = 1, TOTAL do
 		local mundo = mundoDaFase(fase)
+		local final = fase == TOTAL
 		local inicio = z
-		if (fase - 1) % FASES_POR_MUNDO == 0 then
+		if final then
+			placa(checkpoints[fase], "Fase final: Gelo. Cuidado, escorrega!")
+		elseif (fase - 1) % FASES_POR_MUNDO == 0 then
 			placa(checkpoints[fase], "Mundo " .. mundo .. ": " .. MUNDOS[mundo].nome)
 			criarEstrela(mundo, z + CONFIG.vao + 3.5, y) -- ao lado da primeira plataforma
 		end
-		z, y = TIPOS[ORDEM[(fase - 1) % #ORDEM + 1]](fase, z, y)
+		z, y = TIPOS[final and "gelo" or ORDEM[(fase - 1) % #ORDEM + 1]](fase, z, y)
+		if final then
+			for i = 1, 6 do -- a fase é longa: mais enfeites, dos dois lados
+				enfeiteDeGelo((i % 2 == 0 and 1 or -1) * rng:NextNumber(28, 38), y, inicio + (z - inicio) * i / 7, GELO.cores[i // 2 % 2 + 1])
+			end
+			nevar(y, inicio, z)
+			z = criarCheckpoint(fase + 1, z + CONFIG.vao, y)
+			break
+		end
 		for _, lado in { -1, 1 } do
 			ENFEITES[mundo](lado * rng:NextNumber(28, 40), y, (inicio + z) / 2 + rng:NextNumber(-8, 8), corDaFase(fase))
 		end
 		z = criarCheckpoint(fase + 1, z + CONFIG.vao, y)
 	end
-	placa(checkpoints[CONFIG.fases + 1], "CHEGADA!")
+	placa(checkpoints[TOTAL + 1], "CHEGADA!")
 end
 
 ---------------------------------------------------------------- salvamento
@@ -282,7 +378,7 @@ local function limpar(dados)
 	end
 	return {
 		estrelas = guardadas,
-		etapa = math.clamp(math.floor(etapa), 1, CONFIG.fases),
+		etapa = math.clamp(math.floor(etapa), 1, TOTAL),
 		vitorias = math.max(0, math.floor(vitorias)),
 	}
 end
@@ -369,9 +465,9 @@ local function atualizarTela(jogador)
 	end
 	tela.Texto.Text = string.format(
 		"%s | Fase %d de %d | Estrelas %d de %d",
-		MUNDOS[mundoDaFase(sessao.etapa)].nome,
+		tema(sessao.etapa).nome,
 		sessao.etapa,
-		CONFIG.fases,
+		TOTAL,
 		#listaDeEstrelas(sessao.estrelas),
 		#MUNDOS
 	)
@@ -383,7 +479,7 @@ local function chegou(jogador, numero)
 	if not sessao or numero ~= sessao.etapa + 1 then
 		return -- ignora fases puladas ou já feitas
 	end
-	if numero == CONFIG.fases + 1 then
+	if numero == TOTAL + 1 then
 		sessao.vitorias += 1
 		sessao.etapa = 1
 		jogador.RespawnLocation = checkpoints[1]
