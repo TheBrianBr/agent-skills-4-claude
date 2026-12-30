@@ -43,6 +43,7 @@ Para uma primeira versão rápida, comece pela skill `modelos-prontos` e persona
 | Um vídeo por dia, com fila e aprovação | um-video-por-dia |
 | Frase dos primeiros segundos | ganchos-virais |
 | Corte na batida, efeitos, corte de silêncio, nota técnica | edicao-viral |
+| Roteiro que cabe no tempo, prévia e final conferido | filme-no-tempo |
 | "Quero aquela edit": estilos registrados | estilos-de-edit |
 | 3D mais realista, um termo por vez | animacao-3d (`termos-3d.md`) |
 | Texto sem cara de robô | humanizer |

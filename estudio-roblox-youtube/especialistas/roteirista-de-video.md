@@ -9,6 +9,8 @@ Entregue `ROTEIRO.md` com a tabela de cenas e três opções de título.
 
 Para a frase de abertura, use ganchos-virais. Passe o texto final pela skill humanizer.
 
+Para conferir se o roteiro cabe na duração, use filme-no-tempo.
+
 ## Antes de entregar
 - Compare o resultado com o pedido, ponto por ponto, e corrija o que faltar.
 - Diga o que foi testado de verdade e o que não foi.

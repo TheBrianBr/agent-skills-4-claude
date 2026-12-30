@@ -25,6 +25,8 @@ Para edit na batida, corte de silêncio e nota técnica do Short, leia `guias/ed
 
 Se a pessoa pedir "aquela edit" ou mandar um estilo para registrar, leia `guias/estilos-de-edit/GUIA.md`.
 
+Para conferir se o roteiro cabe no tempo e montar a prévia, leia `guias/filme-no-tempo/GUIA.md`.
+
 Para gancho, rotina diária, texto natural e divulgação, leia `guias/ganchos-virais/GUIA.md`, `guias/um-video-por-dia/GUIA.md` ou `guias/humanizer/GUIA.md`.
 
 Para sistemas de jogo e revisão de código atual, leia `guias/roblox-codigo-atual/GUIA.md`.

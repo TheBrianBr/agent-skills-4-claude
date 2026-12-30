@@ -31,6 +31,16 @@ Guia oficial: https://create.roblox.com/docs/studio/mcp. Os nomes dos botões po
 
 O reel cita ainda "Agent Skills" e "Roblox Brain". Há mais de um projeto com esses nomes, então eles não foram incluídos; `roblox-code`, `oficios-claudeblox` e as demais skills do estúdio cobrem o assunto.
 
+## Biblioteca de efeitos, animações e miniaturas
+[Virality Skills](https://github.com/Intelfy-Co/virality-skills) (código MIT) busca, no site NAAG Studio, milhares de efeitos e centenas de animações para Roblox, e mostra o que as miniaturas dos jogos mais jogados do gênero têm em comum. Não foi testada neste kit: o site é bloqueado na nuvem. No computador, com o sim da pessoa:
+```text
+/plugin marketplace add Intelfy-Co/virality-skills
+/plugin install virality-skills@virality-skills
+```
+- A licença MIT é do código. Antes de vender algo no jogo, confira no site os termos de uso dos efeitos e das animações.
+- As miniaturas são dos donos dos jogos: estude, não copie.
+- As buscas vão para o site. Não escreva dados pessoais nem segredos do jogo.
+
 ## Qual caminho
 - **Primeiro jogo ou obby:** só o Studio MCP e `modelos-prontos`.
 - **Jogo com moedas, passes e muita gente:** Rojo, Rokit, Wally, ProfileStore e o jogo-base.
