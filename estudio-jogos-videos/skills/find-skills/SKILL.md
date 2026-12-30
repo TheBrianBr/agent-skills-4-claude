@@ -114,6 +114,20 @@ npx skills add <owner/repo@skill>
 - Let the user choose project scope (default) or global scope (`-g`, only if explicitly requested).
 - Do not pass `-y` to skip confirmation prompts.
 
+## Projetos já vistos para jogos e vídeos
+
+Vistos em 30/12/2026 na página `github.com/topics/claude-code-skills`. Só a descrição foi lida, nada foi instalado nem testado: leia o código e peça o sim antes.
+
+| Projeto | Para que serve | Observação |
+|---|---|---|
+| `utillayer/youtube-agent-skill` (MIT) | Dá nota ao gancho, compara título com miniatura e acha silêncio na gravação | Mais útil para vídeo longo; feito em inglês |
+| `Vincentwei1021/video-shotcraft` (Apache-2.0) | Cenas prontas de vídeo de produto em Remotion | 96 MB; bom para trailer |
+| `zhuxu317/game-sfx-skill` (MIT) | 1.601 sons livres (CC0) para jogos | 588 MB; pegue só o som necessário |
+| `fangdididi/feel-bench` (MIT) | Mede pulo, folgas e atraso dos controles | Útil para obby |
+| `TodosievNikolay/twelve-frames` (MIT) | Mostra o que muda na tela depois de cada clique | Só jogo de navegador |
+| `G3LO1/gelo` (MIT) | Ideia, plano, código e mapa de Roblox | O estúdio já cobre |
+| `mvanhorn/last30days-skill` (MIT) | Pesquisa o que está em alta nas redes | Tem ganchos automáticos; leia antes |
+
 ## Common Skill Categories
 
 When searching, consider these common categories:

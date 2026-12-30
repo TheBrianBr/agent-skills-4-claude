@@ -32,10 +32,17 @@ Entregue uma ficha: gancho (0 a 3 s, imagem e frase), quantos cortes por 10 s, t
 ## Na nuvem e no computador
 Na nuvem, sites precisam estar liberados na rede, e o YouTube costuma barrar. Peça o arquivo se o link não abrir. Chave de API nunca vai na conversa nem no GitHub: no computador, fica em `~/.config/watch/.env` (`setup.py` cria); com a chave, o áudio é enviado para esse serviço.
 
+## Narração com a voz do dono do canal
+Se o conector do ElevenLabs estiver ligado, é o caminho mais fácil: `voices_list_mine` mostra as vozes clonadas pela pessoa e `creative_generate_speech` lê o texto (gasta créditos; gere uma versão só). Para clonar, `voices_clone_in_browser` dá o link em que a própria pessoa grava. Use só a voz de quem autorizou, ligue o aviso de conteúdo de IA ao postar e não ponha gravação original nem código da voz no GitHub público.
+
+Encaixe na imagem com os tempos das palavras, abaixe a música só enquanto a voz fala e meça o volume no fim (-14 LUFS). Você não ouve: peça para a pessoa escutar antes de publicar.
+
 ## Extras opcionais, só no computador
 Não vêm instalados. Leia antes de instalar:
 - **claude-video-vision** (jordanrendric, MIT): faz o mesmo por MCP e transcreve de graça com Whisper local. Bom se você grava muita gameplay com voz.
 - **claude_voice** (cris-m, MIT): o Claude fala os avisos em voz alta, com Kokoro ou Chatterbox. Roda scripts sozinho a cada comando. O Chatterbox também clona voz: use só a sua ou com permissão.
+- **local-tts** (vdk888, Apache-2.0): cria narração em 30 idiomas, com português, e clona voz a partir de 3 a 10 s, de graça e sem internet. Pede cerca de 10 GB e Mac com chip Apple ou Linux com NVIDIA. É o plano B do ElevenLabs.
+- **claude-mlx-tts** (aperepel, MIT): avisos falados; clona voz só em Mac com chip Apple. Um gancho dele aprova sozinho comandos que contenham o nome dos scripts de voz: evite.
 - **claude-speak** (JosephScript, MIT): lê as respostas em voz alta no Mac ou Linux; não funciona no Windows.
 - **claude-audio-listening-skill** (wolframs, sem licença): manda a música para outra IA descrever, com chave paga do OpenRouter. O código não foi copiado; `ver_som.py` é próprio e cobre a parte gratuita.
 
