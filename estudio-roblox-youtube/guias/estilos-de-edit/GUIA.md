@@ -1,6 +1,6 @@
 ---
 name: estilos-de-edit
-description: Catálogo de estilos de edição que o usuário registrou, com receita e programa para repetir cada um. Use quando ele pedir "aquela edit", "estilo letra neon", "vermelho e preto e branco na batida", "de bloco a cinema", "antes e depois com linha de luz", "vitrine de poderes", "palavra gigante", "estilo mangá", J-cut, respiro e ritmo, ou mandar um vídeo para desmontar ou registrar como estilo novo.
+description: Catálogo de estilos de edição que o usuário registrou, com receita e programa para repetir cada um. Use quando ele pedir "aquela edit", "estilo letra neon", "vermelho e preto e branco na batida", "de bloco a cinema", "antes e depois com linha de luz", "vitrine de poderes", "palavra gigante", "estilo mangá", "golpe de anime", J-cut, respiro e ritmo, ou mandar um vídeo para desmontar ou registrar como estilo novo.
 ---
 # Estilos de edit
 
@@ -11,6 +11,7 @@ description: Catálogo de estilos de edição que o usuário registrou, com rece
 | Vitrine de poderes | "aquele do gelo", mostrar magias | poderes, passes, itens, armas | `estilos/vitrine-de-poderes.md` |
 | Palavra gigante | "aquele dos 12 funcionários" | vídeo falado, dica, bastidores | `estilos/palavra-gigante.md` |
 | Mangá vermelho | "aquele do mangá", vermelho, preto e creme | aula, dica, história narrada | `estilos/manga-vermelho.md` |
+| Golpe de anime | "aquele do céu rachando", espelhos, luta de espada | poder especial, chefe, trailer | `estilos/golpe-de-anime.md` |
 
 ## Usar um estilo
 Letra neon e De bloco a cinema têm programa pronto. Os outros são montados com as skills citadas na receita.
