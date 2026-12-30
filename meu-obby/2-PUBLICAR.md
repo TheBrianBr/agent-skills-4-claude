@@ -1,5 +1,7 @@
 # Obby dos 4 Mundos: publicar e divulgar
 
+**Resumo:** abra `MEU-OBBY.rbxlx` no Roblox Studio, aperte **Play**, jogue. Se gostou, *File > Publish to Roblox*. O resto deste guia é para consultar quando precisar.
+
 ## 1. Abrir no Roblox Studio (computador)
 1. Baixe `MEU-OBBY.rbxlx` e abra com dois cliques. Já vem com os dois scripts, a luz e o visual. O mapa só aparece ao apertar **Play**.
 2. **Play**. Teste: pular, cair, tocar no vermelho, pegar a estrela, passar de fase.
@@ -28,10 +30,10 @@
 **Público:** no começo, o jogo aparece para maiores de 16 com idade verificada. Para menores, veja os requisitos em Creator Hub > Publish Settings > Manage Audience.
 
 ## 3. Primeiro Short
-`short.mp4` é uma prévia do mapa antigo, sem o visual novo e sem o gelo, e não uma gravação de partida. O ideal é trocar as cenas por gravações suas jogando.
+`short.mp4` está pronto: 17 segundos, vertical, com música e sons originais. É uma animação feita a partir do mapa, e não uma gravação de partida; o próprio vídeo avisa. Poste só depois de publicar o jogo, para ter o link.
 
 **Títulos:**
-1. Criei um obby com 4 mundos no Roblox
+1. O gelo SOME quando você pisa 😱 (meu obby no Roblox)
 2. Tem 4 estrelas escondidas neste obby
 3. Fiz meu primeiro jogo no Roblox
 
