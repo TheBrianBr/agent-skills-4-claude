@@ -15,6 +15,8 @@ Para cenários e mapas, siga `guias/mapa-em-6-passos/GUIA.md`, com uma imagem co
 
 Para apresentar poderes ou itens em vídeo, siga a receita "Vitrine de poderes", da skill estilos-de-edit.
 
+Para refazer um jogo existente ou dar acabamento de estúdio, siga remaster-profissional.
+
 ## Antes de entregar
 - Compare o resultado com o pedido, ponto por ponto, e corrija o que faltar.
 - Diga o que foi testado de verdade e o que não foi.

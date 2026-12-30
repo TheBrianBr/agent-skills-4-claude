@@ -230,5 +230,6 @@ def musicas():
         salvar("musicas", nome, sala(o, 0.9 if calmo else 0.5, 0.3 if calmo else 0.15, volta=True), 0.7)
 
 
-for parte in sys.argv[1:] or ["efeitos", "avisos", "musicas", "memes"]:
-    {"efeitos": efeitos, "avisos": avisos, "musicas": musicas, "memes": memes}[parte]()
+if __name__ == "__main__":
+    for parte in sys.argv[1:] or ["efeitos", "avisos", "musicas", "memes"]:
+        {"efeitos": efeitos, "avisos": avisos, "musicas": musicas, "memes": memes}[parte]()

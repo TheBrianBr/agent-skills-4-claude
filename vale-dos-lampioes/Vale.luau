@@ -16,6 +16,7 @@ local PEDRA, PEDRA_ESCURA, PEDRA_CLARA = rgb(134, 128, 132), rgb(98, 92, 102), r
 local MADEIRA, MADEIRA_ESCURA = rgb(122, 82, 58), rgb(74, 50, 42)
 local PAPEL, FOGO = rgb(236, 208, 158), rgb(255, 158, 62)
 local CINZA = rgb(176, 178, 184)
+local TELHA, TELHA_CLARA, REBOCO = rgb(46, 92, 104), rgb(66, 122, 130), rgb(214, 190, 158)
 
 Vale.INICIO = V3(0, 3.2, 60) -- onde o jogador nasce
 Vale.QUEDAS = { { x = -8, largura = 26 }, { x = 30, largura = 28 } } -- cachoeiras no paredão do fundo
@@ -24,6 +25,31 @@ Vale.TOPO, Vale.FUNDO = 50, -88
 -- Caminho de pedras do cais até a ilha da cerejeira: x, z
 Vale.PEDRAS = { { 3, 36 }, { 9, 29 }, { 14, 21 }, { 21, 15 }, { 28, 9 } }
 Vale.ILHA = V3(37, 1.4, 0)
+Vale.COLUNAS = { -64, 64 } -- colunas de pedra que seguram a ponte, com escada em volta
+Vale.TOPO_DA_COLUNA = 44.7
+-- Casas penduradas no paredão: ângulo em volta do vale (0 = cachoeiras), altura e tamanho
+Vale.CASAS = { { 50, 24, 1 }, { 65, 35, 0.9 }, { 111, 21, 1.05 }, { 129, 31, 0.95 }, { -57, 33, 0.95 }, { -70, 20, 1.05 }, { -110, 30, 1 }, { -128, 19, 0.9 } }
+-- Vaga-lumes dourados, escondidos: um por canto do vale
+Vale.VAGALUMES = { V3(0, 43.5, -6), V3(-43, 7, -64), V3(39.5, 5.5, -7), V3(0, 0.6, 50), V3(65.5, 34, 47.4) }
+
+-- Acende ou apaga uma peça de luz. O jogo muda o vale inteiro só com isto.
+local LUZ = {
+	Luz = { rgb(255, 146, 58), rgb(150, 132, 112), M.Fabric },
+	Janela = { rgb(255, 176, 84), rgb(58, 52, 66), M.Glass },
+	Lampada = { rgb(255, 214, 140), rgb(128, 122, 124), M.SmoothPlastic },
+	Olho = { rgb(255, 168, 66), rgb(84, 78, 88), M.Slate },
+}
+function Vale.luz(p, aceso)
+	local d = LUZ[p.Name]
+	if d then
+		p.Color = if aceso then d[1] else d[2]
+		p.Material = if aceso then M.Neon else d[3]
+		local l = p:FindFirstChildOfClass("PointLight")
+		if l then
+			l.Enabled = aceso
+		end
+	end
+end
 
 function Vale.montar(passo)
 	passo = passo or 6
@@ -181,8 +207,10 @@ function Vale.montar(passo)
 		end
 	end
 	coluna(11, Vale.FUNDO + 1, 61, 6.4, true) -- pilar no meio
-	coluna(-64, -6, 43, 9, true) -- apoios da ponte
-	coluna(64, -6, 43, 9, true)
+	for _, x in Vale.COLUNAS do -- apoios da ponte, lisos para a escada encaixar
+		terreno:FillCylinder(CFrame.new(x, 13.5, -6), 59, 9, rocha)
+		terreno:FillCylinder(CFrame.new(x, Vale.TOPO_DA_COLUNA - 1.5, -6), 3, 10, grama)
+	end
 	terreno:FillCylinder(CFrame.new(Vale.ILHA.X, -5, Vale.ILHA.Z), 12, 12, terra)
 	terreno:FillCylinder(CFrame.new(Vale.ILHA.X, 0, Vale.ILHA.Z), 4, 13, grama)
 	terreno:FillBall(V3(-31, -10, -50), 21, rocha)
@@ -258,12 +286,27 @@ function Vale.montar(passo)
 		-- olhos em anéis
 		c("Cylinder", 1.8, 9.4, 9.4, l * 4.4, 34.4, 7.2, PEDRA_CLARA, nil, 0, 90 - l * 12, 0)
 		c("Cylinder", 1.8, 7.2, 7.2, l * 4.5, 34.4, 7.8, PEDRA_ESCURA, nil, 0, 90 - l * 12, 0)
-		local olho = c("Cylinder", 1.8, 5, 5, l * 4.6, 34.4, 8.4, passo >= 6 and FOGO or rgb(84, 78, 88), passo >= 6 and M.Neon or M.Slate, 0, 90 - l * 12, 0)
+		local olho = c("Cylinder", 1.8, 5, 5, l * 4.6, 34.4, 8.4, rgb(84, 78, 88), M.Slate, 0, 90 - l * 12, 0)
 		olho.Name = "Olho"
+		if passo >= 6 then
+			Vale.luz(olho, true)
+		end
 		c("Cylinder", 1.8, 2, 2, l * 4.6, 34.4, 8.8, rgb(36, 30, 40), nil, 0, 90 - l * 12, 0)
 		c("Block", 9.6, 2, 3, l * 4.6, 39.2, 7.4, PEDRA_ESCURA, nil, -10, -l * 10, l * 24) -- sobrancelha
 		for i = 0, 2 do -- orelhas
 			c("Elipse", 4.6 - i, 6.4 + i * 1.4, 3.4 - i * 0.7, l * (7 + i * 1.2), 41 + i * 2, 0.6 - i * 0.3, i == 1 and PEDRA_CLARA or PEDRA, nil, 0, 0, -l * (20 + i * 4))
+		end
+	end
+	Vale.palpebras = {}
+	if passo >= 6 then
+		for _, l in { -1, 1 } do
+			local tampa = c("Elipse", 6.2, 6.2, 3.6, l * 4.6, 34.4, 8.7, PEDRA, nil, 0, l * 12, 0)
+			local cilio = c("Block", 4.8, 0.4, 0.6, l * 4.7, 33.4, 10.3, PEDRA_ESCURA, nil, 0, l * 12, l * 6)
+			for _, p in { tampa, cilio } do
+				p.Name = "Palpebra"
+				p.Transparency = 1
+				table.insert(Vale.palpebras, { peca = p, tamanho = p.Size, onde = p.Position })
+			end
 		end
 	end
 	c("Elipse", 21, 17, 17, 0, 34, 0, PEDRA, nil, 0, 0, 0, true)
@@ -287,10 +330,10 @@ function Vale.montar(passo)
 		end
 		if naAgua then -- jangada de toras
 			for i = -1, 1 do
-				q("Cylinder", 5.2, 0.95, 0.95, 0, 0.2, i * 1.75, MADEIRA, M.Wood)
+				q("Cylinder", 5.2, 0.95, 0.95, 0, 0.2, i * 1.75, MADEIRA, M.Wood).CanCollide = true
 			end
 		end
-		local luz = q("Block", 2.7, 3.7, 2.7, 0, 2.75, 0, passo >= 6 and rgb(255, 146, 58) or PAPEL, passo >= 6 and M.Neon or M.Fabric)
+		local luz = q("Block", 2.7, 3.7, 2.7, 0, 2.75, 0, PAPEL, M.Fabric)
 		luz.Name = "Luz"
 		luz.CastShadow = false
 		for _, a in { -1, 1 } do
@@ -311,6 +354,7 @@ function Vale.montar(passo)
 			pl.Brightness = 1.6
 			pl.Shadows = false
 			pl.Parent = luz
+			Vale.luz(luz, true)
 		end
 	end
 	for _, l in lampioes do
@@ -332,6 +376,125 @@ function Vale.montar(passo)
 	lampiao(4.4, 4.8, 43, 0.36, -12, false)
 	lampiao(-4.4, 4.8, 67, 0.36, 0, false)
 	lampiao(4.4, 4.8, 67, 0.36, 20, false)
+
+	-- pórtico no fim do cais: enquadra a coruja para quem chega
+	local portico = pasta("Portico")
+	for _, l in { -1, 1 } do
+		peca(portico, "Cylinder", V3(17, 1.3, 1.3), V3(l * 6.2, 5.5, 44), rgb(150, 58, 46), M.Wood, V3(0, 0, 90), true)
+		peca(portico, "Cylinder", V3(1.4, 2.1, 2.1), V3(l * 6.2, 2.4, 44), PEDRA_ESCURA, M.Slate, V3(0, 0, 90))
+		peca(portico, "Block", V3(8.6, 0.6, 3.4), V3(l * 4.1, 15.3, 44), TELHA, M.Slate, V3(0, 0, l * 7))
+		peca(portico, "Block", V3(1.4, 0.7, 3.8), V3(l * 8.6, 16, 44), TELHA_CLARA, M.Slate, V3(0, 0, l * 18))
+		peca(portico, "Cylinder", V3(0.5, 1.5, 1.5), V3(l * 0.85, 12.6, 44.75), PEDRA_CLARA, M.Slate, V3(0, 90, 0)) -- olhinhos da coruja
+		peca(portico, "Cylinder", V3(0.6, 0.6, 0.6), V3(l * 0.85, 12.6, 44.8), rgb(36, 30, 40), nil, V3(0, 90, 0))
+	end
+	peca(portico, "Block", V3(14.6, 0.9, 1.1), V3(0, 14.2, 44), rgb(150, 58, 46), M.Wood)
+	peca(portico, "Block", V3(13.2, 0.7, 0.8), V3(0, 11, 44), rgb(126, 46, 40), M.Wood)
+	peca(portico, "Block", V3(3.6, 2.6, 0.9), V3(0, 12.6, 44), MADEIRA_ESCURA, M.Wood)
+	peca(portico, "Block", V3(0.5, 0.5, 0.5), V3(0, 11.9, 44.7), rgb(178, 138, 84), M.Slate, V3(0, 0, 45))
+	for i, d in { { -7.5, 72, 2.6 }, { -10, 71, 2.1 }, { 8, 72.5, 2.4 } } do -- barris
+		local tampa = 2.5 + d[3] * 1.1
+		peca(portico, "Cylinder", V3(d[3] * 1.2, d[3], d[3]), V3(d[1], 2.5 + d[3] * 0.6, d[2]), MADEIRA, M.WoodPlanks, V3(0, i * 40, 90), true)
+		peca(portico, "Cylinder", V3(0.3, d[3] * 1.05, d[3] * 1.05), V3(d[1], tampa, d[2]), rgb(70, 66, 74), M.Metal, V3(0, 0, 90))
+		peca(portico, "Cylinder", V3(0.3, d[3] * 1.05, d[3] * 1.05), V3(d[1], 2.9, d[2]), rgb(70, 66, 74), M.Metal, V3(0, 0, 90))
+	end
+
+	-- vila: casas penduradas no paredão, com telhado azul contra a luz laranja
+	local vila = pasta("Vila")
+	for numero, d in Vale.CASAS do
+		local casa = Instance.new("Model")
+		casa.Name = "Casa" .. numero
+		casa.Parent = vila
+		local a, alto, e = math.rad(d[1]), d[2], d[3]
+		local ox, oz = math.sin(a) * 84, -math.cos(a) * 84
+		local ca, sa = math.cos(-a), math.sin(-a)
+		local function onde(x, y, z)
+			return V3(ox + (x * ca + z * sa) * e, alto + y * e, oz + (-x * sa + z * ca) * e)
+		end
+		local function k(forma, tx, ty, tz, x, y, z, cor, material, rx, ry, rz, solida)
+			return peca(casa, forma, V3(tx * e, ty * e, tz * e), onde(x, y, z), cor, material, V3(rx or 0, d[1] * -1 + (ry or 0), rz or 0), solida)
+		end
+		k("Block", 13, 0.7, 11, 0, 0, 0, MADEIRA, M.WoodPlanks, 0, 0, 0, true)
+		k("Block", 13.4, 0.5, 0.6, 0, -0.1, 5.4, MADEIRA_ESCURA, M.Wood)
+		for _, l in { -1, 1 } do
+			barra(casa, onde(l * 5, -0.4, 4.4), onde(l * 5, -9, -5.5), 0.8 * e, 0.8 * e, MADEIRA_ESCURA, M.Wood)
+			for _, z in { -4.6, 1.8 } do
+				k("Block", 0.7, 6.4, 0.7, l * 4.2, 3.4, z, MADEIRA_ESCURA, M.Wood)
+			end
+			k("Block", 0.4, 0.5, 6.4, l * 4.25, 3.4, -1.4, MADEIRA_ESCURA, M.Wood)
+			for i = 0, 2 do -- empena
+				k("Block", 8.2, 1.25, 5.8 - i * 2, 0, 6.9 + i * 1.2, -1.4, REBOCO, M.Plaster)
+			end
+			-- telhado: água da frente e de trás, com fileiras de telha
+			k("Block", 11.4, 0.55, 6.6, 0, 8.35, -1.4 + l * 2.6, TELHA, M.Slate, l * 37)
+			for i = 0, 3 do
+				local r = 0.6 + i * 1.6
+				k("Block", 11.6, 0.4, 0.55, 0, 10.65 - r * 0.6, -1.4 + l * r * 0.8, i % 2 == 0 and TELHA_CLARA or TELHA, M.Slate, l * 37)
+			end
+			for i = 0, 1 do -- guarda-corpo
+				k("Block", 0.35, 2.6, 0.35, l * 6.1, 1.6, 4.9 - i * 5, MADEIRA_ESCURA, M.Wood)
+			end
+			k("Block", 0.3, 0.3, 9.6, l * 6.1, 2.8, 0.2, MADEIRA, M.Wood)
+		end
+		k("Block", 8.4, 6, 6.4, 0, 3.3, -1.4, REBOCO, M.Plaster, 0, 0, 0, true)
+		k("Block", 11.9, 0.8, 1, 0, 10.75, -1.4, TELHA_CLARA, M.Slate)
+		k("Block", 8.6, 0.55, 0.5, 0, 6.1, 1.85, MADEIRA_ESCURA, M.Wood)
+		k("Block", 9, 0.3, 0.3, -1.6, 2.8, 4.9, MADEIRA, M.Wood)
+		for _, x in { -2.8, 0.4, 2.9 } do
+			k("Block", 0.35, 2.6, 0.35, x, 1.6, 4.9, MADEIRA_ESCURA, M.Wood)
+		end
+		k("Block", 2.5, 4.3, 0.3, -2, 2.45, 1.9, rgb(96, 50, 42), M.WoodPlanks)
+		k("Ball", 0.35, 0.35, 0.35, -1.2, 2.4, 2.15, rgb(214, 172, 92), M.Metal)
+		k("Block", 1.5, 3.2, 1.5, 2.6, 11, -3.4, PEDRA, M.Cobblestone) -- chaminé
+		for i, j in { { 1.9, 3.7, 1.85, 0 }, { 4.25, 3.9, -1.4, 90 }, { -4.25, 3.9, -1.4, 90 } } do
+			local lado = j[4] == 90
+			local jan = k("Block", 2.6, 2.4, 0.25, j[1], j[2], j[3], rgb(58, 52, 66), M.Glass, 0, j[4])
+			jan.Name = "Janela"
+			jan.CastShadow = false
+			local fora = lado and (j[1] > 0 and 0.16 or -0.16) or 0
+			local frente = lado and 0 or 0.16
+			for _, v in { -1, 1 } do
+				k("Block", 3.2, 0.32, 0.4, j[1] + fora, j[2] + v * 1.25, j[3] + frente, MADEIRA_ESCURA, M.Wood, 0, j[4])
+			end
+			k("Block", 0.22, 2.4, 0.35, j[1] + fora, j[2], j[3] + frente, MADEIRA_ESCURA, M.Wood, 0, j[4])
+			if passo >= 6 then
+				if i == 1 then
+					local pl = Instance.new("PointLight")
+					pl.Color = FOGO
+					pl.Range = 16
+					pl.Brightness = 1.4
+					pl.Shadows = false
+					pl.Parent = jan
+				end
+				Vale.luz(jan, true)
+			end
+		end
+		if passo >= 3 then
+			k("Elipse", 2.4, 1.5, 1.6, 1.9, 1.1, 2.7, rgb(96, 146, 70), M.Grass) -- floreira
+			k("Block", 3, 0.7, 1.1, 1.9, 0.8, 2.6, MADEIRA, M.Wood)
+			for i = -1, 1 do
+				k("Ball", 0.6, 0.6, 0.6, 1.9 + i * 0.8, 1.8, 3, i == 0 and rgb(255, 214, 120) or rgb(240, 120, 140))
+			end
+		end
+		local escada = Instance.new("TrussPart") -- sobe da margem até a varanda
+		escada.Name = "Escada"
+		local altura = math.ceil((alto - 2) / 2) * 2
+		escada.Size = V3(2, altura, 2)
+		local pe = onde(4.6, 0, 6.6)
+		escada.Position = V3(pe.X, alto + 0.35 - altura / 2, pe.Z)
+		escada.Orientation = V3(0, -d[1], 0)
+		escada.Color = if passo == 1 then CINZA else MADEIRA
+		escada.Material = if passo == 1 then M.SmoothPlastic else M.Wood
+		escada.Anchored = true
+		escada.Parent = casa
+	end
+
+	-- serras ao longe, para o vale não acabar no paredão
+	local serra = pasta("Serra")
+	for i = 0, 12 do
+		local a = math.rad(-84 + i * 14)
+		local r = 300 + i % 3 * 55
+		peca(serra, "Elipse", V3(sorte:NextNumber(170, 250), sorte:NextNumber(150, 215) + i % 3 * 38, 90), V3(math.sin(a) * r, -30, -math.cos(a) * r), ({ rgb(120, 96, 136), rgb(156, 124, 158), rgb(188, 150, 172) })[i % 3 + 1], M.SmoothPlastic, V3(0, -math.deg(a), sorte:NextNumber(-7, 7))).CastShadow = false
+	end
 
 	-- pedras até a ilha
 	local caminho = pasta("Caminho")
@@ -360,24 +523,35 @@ function Vale.montar(passo)
 				local t = (k + 0.5) / 4
 				local x = a + (b - a) * t
 				local y = curva(x) + 3.4 - math.sin(t * math.pi) * 1.1
-				local bola = peca(ponte, "Ball", V3(0.62, 0.62, 0.62), V3(x, y, z), passo >= 6 and rgb(255, 214, 140) or rgb(240, 232, 214), passo >= 6 and M.Neon or M.SmoothPlastic)
+				local bola = peca(ponte, "Ball", V3(0.62, 0.62, 0.62), V3(x, y, z), rgb(240, 232, 214))
 				bola.Name = "Lampada"
+				if passo >= 6 then
+					Vale.luz(bola, true)
+				end
 				bola.CastShadow = false
 			end
 		end
 	end
 	for _, l in { -1, 1 } do
 		for _, z in { -9.4, -2.6 } do
-			peca(ponte, "Cylinder", V3(9, 1.3, 1.3), V3(l * 58, 46.5, z), MADEIRA_ESCURA, M.Wood, V3(0, 0, 90), true)
+			peca(ponte, "Cylinder", V3(9, 1.3, 1.3), V3(l * 58, 45.4, z), MADEIRA_ESCURA, M.Wood, V3(0, 0, 90), true)
 		end
-		local escada = Instance.new("TrussPart")
-		escada.Name = "Escada"
-		escada.Size = V3(2, 50, 2)
-		escada.Position = V3(l * 52.5, 20.5, 1.2)
-		escada.Color = if passo == 1 then CINZA else MADEIRA
-		escada.Material = if passo == 1 then M.SmoothPlastic else M.Wood
-		escada.Anchored = true
-		escada.Parent = ponte
+		for i = 0, 27 do -- degraus de pedra em volta da coluna
+			local g = i / 27 * math.pi * 2.5
+			local y = 5 + i / 27 * (Vale.TOPO_DA_COLUNA - 5.2)
+			local d = peca(ponte, "Block", V3(6.6, 1.1, 6.6), V3(l * (64 + math.cos(g) * 11), y - 0.55, -6 + math.sin(g) * 11), i % 3 == 0 and PEDRA_CLARA or PEDRA, M.Slate, V3(0, -l * math.deg(g), 0), true)
+			d.Name = "Degrau"
+			if i % 5 == 2 then -- lamparina na ponta do degrau
+				local x, z = l * (64 + math.cos(g) * 13.6), -6 + math.sin(g) * 13.6
+				peca(ponte, "Block", V3(0.4, 1.6, 0.4), V3(x, y + 0.8, z), MADEIRA_ESCURA, M.Wood)
+				local b = peca(ponte, "Ball", V3(0.9, 0.9, 0.9), V3(x, y + 1.9, z), PAPEL, M.Fabric)
+				b.Name = "Lampada"
+				b.CastShadow = false
+				if passo >= 6 then
+					Vale.luz(b, true)
+				end
+			end
+		end
 	end
 
 	---------------------------------------------------------------- 3: natureza
@@ -388,6 +562,18 @@ function Vale.montar(passo)
 			o.pai = n
 			o.semente = o.semente or sorte:NextInteger(1, 9999)
 			return Kit.criar(nome, V3(x, y, z), o)
+		end
+		local function cedro(x, y, z, e) -- copa em saias redondas, mais clara em cima
+			local m = Instance.new("Model")
+			m.Name = "Cedro"
+			m.Parent = n
+			peca(m, "Cylinder", V3(7 * e, 1.3 * e, 1.3 * e), V3(x, y + 2.5 * e, z), MADEIRA_ESCURA, M.Wood, V3(0, 0, 90))
+			for i = 0, 5 do
+				local d = (9.4 - i * 1.5) * e
+				local tom = rgb(30, 74, 66):Lerp(rgb(98, 150, 96), i / 5)
+				peca(m, "Elipse", V3(d, 3.9 * e, d), V3(x + sorte:NextNumber(-0.25, 0.25) * e, y + (4.6 + i * 2.15) * e, z + sorte:NextNumber(-0.25, 0.25) * e), tom, M.Grass).Name = "Folha"
+			end
+			peca(m, "Elipse", V3(1.1 * e, 3.6 * e, 1.1 * e), V3(x, y + 17.4 * e, z), rgb(112, 164, 104), M.Grass)
 		end
 		planta("cerejeira", 38, 1.8, -1, { escala = 1.55, semente = 3 })
 		planta("margaridas", 31, 1.8, 4)
@@ -400,7 +586,12 @@ function Vale.montar(passo)
 			local atras = x > -30 and x < 54 and z < 0
 			local y = if z < -70 then Vale.TOPO + 2 else 46 - math.max(0, z) * 0.14
 			if not atras then
-				planta(i % 3 == 1 and "carvalho" or "pinheiro", x, y, z, { escala = sorte:NextNumber(0.9, 1.5), paleta = i % 3 == 1 and Kit.PALETAS.verde or nil })
+				if i % 3 == 1 then
+					planta("carvalho", x, y, z, { escala = sorte:NextNumber(0.9, 1.4) })
+				else
+					cedro(x, y, z, sorte:NextNumber(0.95, 1.7))
+					cedro(x * 1.06 + sorte:NextNumber(-7, 7), y - 0.5, z * 1.06 + sorte:NextNumber(-7, 7), sorte:NextNumber(0.7, 1.1))
+				end
 			end
 		end
 		planta("arbusto", 9.4, 62.5, Vale.FUNDO + 1.6, { escala = 1.2 })
@@ -427,6 +618,19 @@ function Vale.montar(passo)
 				end
 			end
 		end
+		for i = 0, 38 do -- cipós caindo do topo do paredão
+			local a = math.pi * 2 * (i + sorte:NextNumber(0, 0.8)) / 39
+			local x, z = math.sin(a) * 87.5, -math.cos(a) * 89
+			if not (z < -60 and x > -32 and x < 56) and z < 60 then
+				local topo = 43 - math.max(0, z) * 0.14
+				for k = 0, 1 do
+					local h = sorte:NextNumber(6, 17)
+					local v = peca(n, "Block", V3(0.55, h, 0.4), V3(x + math.cos(a) * k * 1.5, topo - h / 2, z + math.sin(a) * k * 1.5), k == 1 and rgb(94, 144, 74) or rgb(62, 108, 66), M.Grass, V3(sorte:NextNumber(-3, 3), -math.deg(a), sorte:NextNumber(-4, 4)))
+					v.Name = "Cipo"
+					v.CastShadow = false
+				end
+			end
+		end
 		-- musgo e cipó na coruja
 		for _, m in { { -5, 41.8, -1, 7, 4 }, { 4.6, 41.9, 1, 6, 5 }, { -10.8, 27.4, 0.5, 5, 7 }, { 10.6, 27.4, 1, 5, 6 }, { -8, 5.4, 9.5, 5, 4 }, { 9, 5.4, 8, 6, 4 } } do
 			c("Elipse", m[4], 1.5, m[5], m[1], m[2], m[3], rgb(96, 146, 70), M.Grass, 0, 0, -m[1] * 2.4)
@@ -446,7 +650,7 @@ function Vale.montar(passo)
 		terreno.WaterWaveSpeed = 8
 	end
 	if passo >= 2 then
-		terreno:SetMaterialColor(M.Rock, rgb(104, 92, 96))
+		terreno:SetMaterialColor(M.Rock, rgb(128, 112, 114))
 		terreno:SetMaterialColor(M.Ground, rgb(112, 86, 68))
 		terreno:SetMaterialColor(M.Grass, rgb(98, 142, 66))
 	end
@@ -503,6 +707,56 @@ function Vale.montar(passo)
 	return vale
 end
 
+---------------------------------------------------------------- estado do jogo
+-- Olhos da coruja. Com segundos, as pálpebras sobem devagar.
+function Vale.olhos(abertos, segundos)
+	local TweenService = game:GetService("TweenService")
+	for _, d in Vale.palpebras do
+		if abertos and segundos then
+			local alvo = V3(d.onde.X, d.onde.Y + 2.7, d.onde.Z)
+			local tween = TweenService:Create(d.peca, TweenInfo.new(segundos, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Size = V3(d.tamanho.X, 0.3, d.tamanho.Z), Position = alvo })
+			tween:Play()
+			task.delay(segundos, function()
+				d.peca.Transparency = 1
+			end)
+		else
+			d.peca.Size = d.tamanho
+			d.peca.Position = d.onde
+			d.peca.Transparency = if abertos then 1 else 0
+		end
+	end
+end
+
+-- Grupos que acendem juntos: "lago", "casas1", "ponte", "casas2", "olhos"
+function Vale.grupo(vale, nome)
+	local lista = {}
+	local function juntar(pai, chama)
+		for _, p in pai:GetDescendants() do
+			if p.Name == chama then
+				table.insert(lista, p)
+			end
+		end
+	end
+	if nome == "lago" then
+		for _, m in vale.Lampioes:GetChildren() do
+			if m.Name == "Flutua" then
+				table.insert(lista, m:FindFirstChild("Luz"))
+			end
+		end
+	elseif nome == "ponte" then
+		juntar(vale.Ponte, "Lampada")
+	elseif nome == "olhos" then
+		juntar(vale.Coruja, "Olho")
+	else
+		for i, casa in vale.Vila:GetChildren() do
+			if (i % 2 == 1) == (nome == "casas1") then
+				juntar(casa, "Janela")
+			end
+		end
+	end
+	return lista
+end
+
 ---------------------------------------------------------------- 5: céu
 function Vale.ceu(passo)
 	local L = game:GetService("Lighting")
@@ -512,6 +766,7 @@ function Vale.ceu(passo)
 			e = Instance.new(classe)
 			e.Parent = pai
 		end
+		e.Name = classe -- o jogo procura por este nome
 		for k, v in dados do
 			e[k] = v
 		end

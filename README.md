@@ -13,9 +13,9 @@ Para atualizar depois: `/plugin marketplace update estudio-thebrianbr`
 
 ## O que tem aqui
 
-- `estudio-jogos-videos/`: plugin com 31 agentes e 105 skills. Créditos e licenças no README dele.
+- `estudio-jogos-videos/`: plugin com 31 agentes e 106 skills. Créditos e licenças no README dele.
 - `estudio-roblox-youtube/`: versão resumida em uma skill só.
-- `vale-dos-lampioes/`: mapa original para Roblox, montado em 6 passos, com prévia em imagem e Short.
+- `vale-dos-lampioes/`: jogo original para Roblox (acenda os lampiões e acorde a coruja), com testes, sons e prévias.
 - `meu-obby/`: Obby dos 4 Mundos, com script, guia de publicação, capa, ícone e Short.
 
 As animações precisam de Node.js 22 ou mais novo e FFmpeg.

@@ -11,7 +11,7 @@ float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+7.1;a*=.5;}return s;}`;
-const TIPO={Slate:1,Cobblestone:1,Rock:1,Concrete:0,Grass:2,Wood:3,WoodPlanks:3,Fabric:4,Neon:5,Ground:6,Mud:6,Sandstone:6,Glass:7,SmoothPlastic:0,Snow:0};
+const TIPO={Slate:1,Cobblestone:1,Rock:1,Concrete:0,Grass:2,Wood:3,WoodPlanks:3,Fabric:4,Neon:5,Ground:6,Mud:6,Sandstone:6,Glass:7,SmoothPlastic:0,Snow:0,Plaster:4,Metal:0};
 const relogio={value:0};
 
 function material(tipo,passo,instancia,extra={}){
@@ -39,7 +39,7 @@ diffuseColor.rgb=c;}`)
     .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 {vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);vec3 r1=cross(dy,normal),r2=cross(normal,dx);float d=dot(dx,r1);vec3 g=sign(d)*(dFdx(alt)*r1+dFdy(alt)*r2);float l=clamp(1.3-length(vViewPosition)/190.,.25,1.);if(abs(d)>1e-7)normal=normalize(abs(d)*normal-g*l);}`)
     .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-${tipo==5?'totalEmissiveRadiance+=diffuseColor.rgb*(vO.y>-9.&&vP.y>30.?1.1:1.35)*(1.-.35*smoothstep(.2,1.9,abs(vO.y)));':'totalEmissiveRadiance+=diffuseColor.rgb*vL;'}`);
+${tipo==5?'totalEmissiveRadiance+=diffuseColor.rgb*(vO.y>-9.&&vP.y>30.?1.1:1.3)*(1.-.35*smoothstep(.2,1.9,abs(vO.y)));':'totalEmissiveRadiance+=diffuseColor.rgb*vL;'}`);
   };
   m.customProgramCacheKey=()=>[tipo,passo,instancia].join();
   return m;
@@ -76,10 +76,13 @@ const lin=(r,g,b)=>new T.Color().setRGB(r/255,g/255,b/255,T.SRGBColorSpace);
 
 export function criarCena(txt,passo,{normal}){
   const cena=new T.Scene(),pecas=[],fills=[];
+  txt=txt.split('\n').flatMap(l=>{const c=l.split('\t');if(c[0]!=='PECA'||c[2]!=='Truss')return[l]; // escada de treliça: 4 ripas e os degraus
+    const o=[],a=+c[14]*Math.PI/180,q=(sx,sy,sz,x,y,z)=>{const k=[...c];k[2]='Block';k[3]=sx;k[4]=sy;k[5]=sz;k[6]=+c[6]+x*Math.cos(a)+z*Math.sin(a);k[7]=+c[7]+y;k[8]=+c[8]-x*Math.sin(a)+z*Math.cos(a);o.push(k.join('\t'));};
+    for(const x of[-.85,.85])for(const z of[-.85,.85])q(.28,+c[4],.28,x,0,z);for(let y=-c[4]/2+1;y<c[4]/2;y+=2)for(const z of[-.85,.85])q(1.7,.24,.24,0,y,z);return o;}).join('\n');
   for(const l of txt.split('\n')){const c=l.split('\t');
     if(c[0]==='PECA')pecas.push({n:c[1],f:c[2],s:c.slice(3,6).map(Number),p:c.slice(6,9).map(Number),c:c.slice(9,12).map(Number),m:c[12],r:c.slice(13,16).map(Number),t:+c[16],g:c[17]});
     if(c[0]==='TERRA')fills.push({t:c[1],x:+c[2],y:+c[3],z:+c[4],sx:+c[5],sy:+c[6],sz:+c[7],m:c[8]});}
-  const focos=passo>=6?pecas.filter(p=>p.n==='Luz'||p.n==='Lampada'||p.n==='Olho').map(p=>({p:p.p,a:p.n==='Luz'?17*p.s[0]/2.7:p.n==='Olho'?5:1.6})):[];
+  const focos=passo>=6?pecas.filter(p=>p.m==='Neon'&&['Luz','Lampada','Olho','Janela'].includes(p.n)).map(p=>({p:p.p,a:p.n==='Luz'?17*p.s[0]/2.7:p.n==='Olho'?5:p.n==='Janela'?6:1.6})):[];
   const luz=(x,y,z)=>{let s=0;for(const f of focos){const dx=x-f.p[0],dy=y-f.p[1],dz=z-f.p[2],d=dx*dx+dy*dy+dz*dz;if(d<700)s+=f.a/(d+7);}s=Math.min(s,2.2);return[s*1.15,s*.5,s*.14];};
   // peças agrupadas por forma e material
   const bloco=new T.BoxGeometry(1,1,1),bola=new T.SphereGeometry(.5,20,14),cil=new T.CylinderGeometry(.5,.5,1,22).rotateZ(Math.PI/2);
@@ -110,15 +113,15 @@ c=mix(vec3(.95,.27,.07),vec3(.6,.13,.14),smoothstep(.0,.2,h));c=mix(c,vec3(.17,.
 float s=max(dot(n,sol),0.);c+=vec3(1.,.5,.16)*(pow(s,7.)*.45+pow(s,60.)*.7+pow(s,900.)*4.);
 vec2 q=n.xz/(n.y+.16);float k=fbm(vec3(q*1.25+vec2(tempo*.02,0.),1.)),e=fbm(vec3(q*1.25+sol.xz*.22+vec2(tempo*.02,0.),1.));float m=smoothstep(.46,.72,k)*smoothstep(.0,.12,h);
 vec3 nu=mix(vec3(.17,.06,.19),vec3(.85,.3,.17),clamp((k-e)*3.+.55,0.,1.));nu=mix(nu,vec3(1.,.6,.32),pow(s,3.)*.6);c=mix(c,nu,m*.88);`:`float k=fbm(vec3(n.xz/(n.y+.25)*1.4,1.));c=mix(vec3(.5,.55,.6),vec3(.36,.42,.5),h)*(.86+.3*k);`}
-gl_FragColor=vec4(c,1.);}`}));cena.add(ceu);
-  cena.fog=passo===0?null:new T.FogExp2(por?0x6e3140:0x8d99a4,por?.0028:.0026);
-  cena.add(new T.HemisphereLight(...(passo===0?[0xdfeeff,0x8fa6c0,2.1]:por?[0x8f76c0,0x3a2838,1.15]:[0xd5e2f0,0x5d6060,1.8])));
-  const dl=new T.DirectionalLight(por?0xff8a4a:0xffffff,passo===0?2.6:por?2.6:1.7);dl.position.copy(por?new T.Vector3(120,62,-46):new T.Vector3(-90,150,90));dl.target.position.set(0,5,-20);cena.add(dl.target);
+${passo===7?'float fr=dot(c,vec3(.3,.59,.11));c=mix(c,vec3(.42,.55,.95)*fr,.8)*.55;':''}gl_FragColor=vec4(c,1.);}`}));cena.add(ceu);
+  cena.fog=passo===0?null:new T.FogExp2(passo===7?0x26304e:por?0x6e3140:0x8d99a4,por?.0028:.0026);
+  cena.add(new T.HemisphereLight(...(passo===0?[0xdfeeff,0x8fa6c0,2.1]:passo===7?[0x7d96d8,0x2a3048,1.25]:por?[0x8f76c0,0x3a2838,1.15]:[0xd5e2f0,0x5d6060,1.8])));
+  const dl=new T.DirectionalLight(passo===7?0x86a4e0:por?0xff8a4a:0xffffff,passo===0?2.6:por?2.6:1.7);dl.position.copy(por?new T.Vector3(120,62,-46):new T.Vector3(-90,150,90));dl.target.position.set(0,5,-20);cena.add(dl.target);
   dl.castShadow=true;dl.shadow.mapSize.set(2048,2048);const sc=dl.shadow.camera;sc.left=sc.bottom=-125;sc.right=sc.top=125;sc.near=1;sc.far=420;dl.shadow.bias=-.0006;dl.shadow.normalBias=.5;cena.add(dl);
   if(por){const r=new T.DirectionalLight(0xff9c7a,.8);r.position.set(-40,40,90);cena.add(r);}
   // água
   let agua=null;
-  if(passo>=4){agua=new Water(new T.PlaneGeometry(240,240),{textureWidth:540,textureHeight:960,waterNormals:normal,sunDirection:sol,sunColor:por?0xff7a30:0xffffff,waterColor:por?0x0d0b1e:0x0b3a52,distortionScale:por?2.6:2.2,fog:true});agua.rotation.x=-Math.PI/2;agua.position.y=.02;agua.material.uniforms.size.value=5;cena.add(agua);}
+  if(passo>=4){agua=new Water(new T.PlaneGeometry(240,240),{textureWidth:540,textureHeight:960,waterNormals:normal,sunDirection:sol,sunColor:passo===7?0x7f9ad8:por?0xff7a30:0xffffff,waterColor:por?0x0d0b1e:0x0b3a52,distortionScale:por?2.6:2.2,fog:true});agua.rotation.x=-Math.PI/2;agua.position.y=.02;agua.material.uniforms.size.value=5;cena.add(agua);}
   // névoa, vaga-lumes e brilho dos lampiões
   const cv=document.createElement('canvas');cv.width=cv.height=64;const g2=cv.getContext('2d'),gr=g2.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff');gr.addColorStop(.35,'#ffffff66');gr.addColorStop(1,'#fff0');g2.fillStyle=gr;g2.fillRect(0,0,64,64);const mancha=new T.CanvasTexture(cv);
   const r=semente(9),nevoa=[],vagas=[];

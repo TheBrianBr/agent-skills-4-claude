@@ -19,6 +19,8 @@ Para animação em pixel art, leia `guias/animacao-pixel/GUIA.md`.
 Para animação 3D por código, leia `guias/animacao-3d/GUIA.md`.
 Para natureza em estilo anime e raios em jogos, leia `guias/natureza-e-raios/GUIA.md`.
 
+Para remaster ou acabamento de estúdio em um jogo, leia `guias/remaster-profissional/GUIA.md`.
+
 Para deixar um mapa bonito em 6 passos, leia `guias/mapa-em-6-passos/GUIA.md`.
 
 Para edit na batida, corte de silêncio e nota técnica do Short, leia `guias/edicao-viral/GUIA.md`.

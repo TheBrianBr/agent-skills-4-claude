@@ -16,6 +16,22 @@
     </Properties>
     <Item class="ModuleScript" referent="2">
       <Properties>
+        <string name="Name">Config</string>
+        <string name="Source"><![CDATA[-- Números de áudio. Envie os arquivos da pasta "sons" em create.roblox.com > Creations > Development Items > Audio
+-- e troque o 0 pelo número de cada um. Com 0, o jogo usa um som que já vem no Roblox.
+return {
+	musica = 0, -- vale-musica.ogg
+	lampiao = 0, -- lampiao.ogg
+	coruja = 0, -- coruja.ogg
+	vagalume = 0, -- vagalume.ogg
+	salvamento = "ValeLampioesV1",
+	festa = 30, -- segundos de festa antes de a noite voltar
+}
+]]></string>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="3">
+      <Properties>
         <string name="Name">KitVisual</string>
         <string name="Source"><![CDATA[--!nonstrict
 --[[
@@ -477,7 +493,90 @@ return Kit
 ]]></string>
       </Properties>
     </Item>
-    <Item class="ModuleScript" referent="3">
+    <Item class="ModuleScript" referent="4">
+      <Properties>
+        <string name="Name">Regras</string>
+        <string name="Source"><![CDATA[--!strict
+-- Contas do jogo, separadas do resto para poderem ser testadas.
+local Regras = {}
+
+Regras.ALCANCE = 7.5 -- distância para acender um lampião
+Regras.ALCANCE_VAGALUME = 5
+-- Quando tantos por cento do lago estiverem acesos, outra parte do vale acorda.
+Regras.MARCOS = {
+	{ parte = 0.25, grupo = "casas1", titulo = "A vila abriu as janelas" },
+	{ parte = 0.5, grupo = "ponte", titulo = "A ponte se acendeu" },
+	{ parte = 0.75, grupo = "casas2", titulo = "O vale inteiro está vendo" },
+}
+
+export type Dados = { lampioes: number, despertares: number, vagalumes: number, melhor: number }
+
+local function inteiro(v: any): number
+	local n = tonumber(v)
+	return if n and n == n and n > 0 and n < 1e9 then math.floor(n) else 0
+end
+
+function Regras.limpar(d: any): Dados
+	local t = if type(d) == "table" then d else {}
+	return {
+		lampioes = inteiro(t.lampioes),
+		despertares = inteiro(t.despertares),
+		vagalumes = bit32.band(inteiro(t.vagalumes), 31),
+		melhor = inteiro(t.melhor), -- 0 = ainda não tem
+	}
+end
+
+function Regras.melhorTempo(a: number, b: number): number
+	return if a == 0 then b elseif b == 0 then a else math.min(a, b)
+end
+
+-- Junta o que está salvo com o que o jogador fez agora. Nunca diminui nada.
+function Regras.somar(salvo: Dados, ganhos: Dados): Dados
+	return {
+		lampioes = salvo.lampioes + ganhos.lampioes,
+		despertares = salvo.despertares + ganhos.despertares,
+		vagalumes = bit32.bor(salvo.vagalumes, ganhos.vagalumes),
+		melhor = Regras.melhorTempo(salvo.melhor, ganhos.melhor),
+	}
+end
+
+function Regras.quantos(mascara: number): number
+	local n = 0
+	for i = 0, 4 do
+		n += bit32.extract(mascara, i)
+	end
+	return n
+end
+
+function Regras.tempo(segundos: number): string
+	local s = math.max(0, math.floor(segundos))
+	return string.format("%d:%02d", s // 60, s % 60)
+end
+
+-- Cada lampião toca a próxima nota de uma escala que sempre soa bem. Sobe e volta.
+function Regras.nota(n: number): number
+	local escala = { 0, 2, 4, 7, 9, 12, 14, 16, 19, 21 }
+	local i = (n - 1) % 18
+	return 2 ^ ((escala[(if i < 10 then i else 18 - i) + 1] - 9) / 12)
+end
+
+-- Marcos que passaram a valer entre "antes" e "agora".
+function Regras.marcos(antes: number, agora: number, total: number)
+	local lista = {}
+	for _, m in Regras.MARCOS do
+		local alvo = math.ceil(total * m.parte)
+		if antes < alvo and agora >= alvo then
+			table.insert(lista, m)
+		end
+	end
+	return lista
+end
+
+return Regras
+]]></string>
+      </Properties>
+    </Item>
+    <Item class="ModuleScript" referent="5">
       <Properties>
         <string name="Name">Vale</string>
         <string name="Source"><![CDATA[--!nonstrict
@@ -498,6 +597,7 @@ local PEDRA, PEDRA_ESCURA, PEDRA_CLARA = rgb(134, 128, 132), rgb(98, 92, 102), r
 local MADEIRA, MADEIRA_ESCURA = rgb(122, 82, 58), rgb(74, 50, 42)
 local PAPEL, FOGO = rgb(236, 208, 158), rgb(255, 158, 62)
 local CINZA = rgb(176, 178, 184)
+local TELHA, TELHA_CLARA, REBOCO = rgb(46, 92, 104), rgb(66, 122, 130), rgb(214, 190, 158)
 
 Vale.INICIO = V3(0, 3.2, 60) -- onde o jogador nasce
 Vale.QUEDAS = { { x = -8, largura = 26 }, { x = 30, largura = 28 } } -- cachoeiras no paredão do fundo
@@ -506,6 +606,31 @@ Vale.TOPO, Vale.FUNDO = 50, -88
 -- Caminho de pedras do cais até a ilha da cerejeira: x, z
 Vale.PEDRAS = { { 3, 36 }, { 9, 29 }, { 14, 21 }, { 21, 15 }, { 28, 9 } }
 Vale.ILHA = V3(37, 1.4, 0)
+Vale.COLUNAS = { -64, 64 } -- colunas de pedra que seguram a ponte, com escada em volta
+Vale.TOPO_DA_COLUNA = 44.7
+-- Casas penduradas no paredão: ângulo em volta do vale (0 = cachoeiras), altura e tamanho
+Vale.CASAS = { { 50, 24, 1 }, { 65, 35, 0.9 }, { 111, 21, 1.05 }, { 129, 31, 0.95 }, { -57, 33, 0.95 }, { -70, 20, 1.05 }, { -110, 30, 1 }, { -128, 19, 0.9 } }
+-- Vaga-lumes dourados, escondidos: um por canto do vale
+Vale.VAGALUMES = { V3(0, 43.5, -6), V3(-43, 7, -64), V3(39.5, 5.5, -7), V3(0, 0.6, 50), V3(65.5, 34, 47.4) }
+
+-- Acende ou apaga uma peça de luz. O jogo muda o vale inteiro só com isto.
+local LUZ = {
+	Luz = { rgb(255, 146, 58), rgb(150, 132, 112), M.Fabric },
+	Janela = { rgb(255, 176, 84), rgb(58, 52, 66), M.Glass },
+	Lampada = { rgb(255, 214, 140), rgb(128, 122, 124), M.SmoothPlastic },
+	Olho = { rgb(255, 168, 66), rgb(84, 78, 88), M.Slate },
+}
+function Vale.luz(p, aceso)
+	local d = LUZ[p.Name]
+	if d then
+		p.Color = if aceso then d[1] else d[2]
+		p.Material = if aceso then M.Neon else d[3]
+		local l = p:FindFirstChildOfClass("PointLight")
+		if l then
+			l.Enabled = aceso
+		end
+	end
+end
 
 function Vale.montar(passo)
 	passo = passo or 6
@@ -663,8 +788,10 @@ function Vale.montar(passo)
 		end
 	end
 	coluna(11, Vale.FUNDO + 1, 61, 6.4, true) -- pilar no meio
-	coluna(-64, -6, 43, 9, true) -- apoios da ponte
-	coluna(64, -6, 43, 9, true)
+	for _, x in Vale.COLUNAS do -- apoios da ponte, lisos para a escada encaixar
+		terreno:FillCylinder(CFrame.new(x, 13.5, -6), 59, 9, rocha)
+		terreno:FillCylinder(CFrame.new(x, Vale.TOPO_DA_COLUNA - 1.5, -6), 3, 10, grama)
+	end
 	terreno:FillCylinder(CFrame.new(Vale.ILHA.X, -5, Vale.ILHA.Z), 12, 12, terra)
 	terreno:FillCylinder(CFrame.new(Vale.ILHA.X, 0, Vale.ILHA.Z), 4, 13, grama)
 	terreno:FillBall(V3(-31, -10, -50), 21, rocha)
@@ -740,12 +867,27 @@ function Vale.montar(passo)
 		-- olhos em anéis
 		c("Cylinder", 1.8, 9.4, 9.4, l * 4.4, 34.4, 7.2, PEDRA_CLARA, nil, 0, 90 - l * 12, 0)
 		c("Cylinder", 1.8, 7.2, 7.2, l * 4.5, 34.4, 7.8, PEDRA_ESCURA, nil, 0, 90 - l * 12, 0)
-		local olho = c("Cylinder", 1.8, 5, 5, l * 4.6, 34.4, 8.4, passo >= 6 and FOGO or rgb(84, 78, 88), passo >= 6 and M.Neon or M.Slate, 0, 90 - l * 12, 0)
+		local olho = c("Cylinder", 1.8, 5, 5, l * 4.6, 34.4, 8.4, rgb(84, 78, 88), M.Slate, 0, 90 - l * 12, 0)
 		olho.Name = "Olho"
+		if passo >= 6 then
+			Vale.luz(olho, true)
+		end
 		c("Cylinder", 1.8, 2, 2, l * 4.6, 34.4, 8.8, rgb(36, 30, 40), nil, 0, 90 - l * 12, 0)
 		c("Block", 9.6, 2, 3, l * 4.6, 39.2, 7.4, PEDRA_ESCURA, nil, -10, -l * 10, l * 24) -- sobrancelha
 		for i = 0, 2 do -- orelhas
 			c("Elipse", 4.6 - i, 6.4 + i * 1.4, 3.4 - i * 0.7, l * (7 + i * 1.2), 41 + i * 2, 0.6 - i * 0.3, i == 1 and PEDRA_CLARA or PEDRA, nil, 0, 0, -l * (20 + i * 4))
+		end
+	end
+	Vale.palpebras = {}
+	if passo >= 6 then
+		for _, l in { -1, 1 } do
+			local tampa = c("Elipse", 6.2, 6.2, 3.6, l * 4.6, 34.4, 8.7, PEDRA, nil, 0, l * 12, 0)
+			local cilio = c("Block", 4.8, 0.4, 0.6, l * 4.7, 33.4, 10.3, PEDRA_ESCURA, nil, 0, l * 12, l * 6)
+			for _, p in { tampa, cilio } do
+				p.Name = "Palpebra"
+				p.Transparency = 1
+				table.insert(Vale.palpebras, { peca = p, tamanho = p.Size, onde = p.Position })
+			end
 		end
 	end
 	c("Elipse", 21, 17, 17, 0, 34, 0, PEDRA, nil, 0, 0, 0, true)
@@ -769,10 +911,10 @@ function Vale.montar(passo)
 		end
 		if naAgua then -- jangada de toras
 			for i = -1, 1 do
-				q("Cylinder", 5.2, 0.95, 0.95, 0, 0.2, i * 1.75, MADEIRA, M.Wood)
+				q("Cylinder", 5.2, 0.95, 0.95, 0, 0.2, i * 1.75, MADEIRA, M.Wood).CanCollide = true
 			end
 		end
-		local luz = q("Block", 2.7, 3.7, 2.7, 0, 2.75, 0, passo >= 6 and rgb(255, 146, 58) or PAPEL, passo >= 6 and M.Neon or M.Fabric)
+		local luz = q("Block", 2.7, 3.7, 2.7, 0, 2.75, 0, PAPEL, M.Fabric)
 		luz.Name = "Luz"
 		luz.CastShadow = false
 		for _, a in { -1, 1 } do
@@ -793,6 +935,7 @@ function Vale.montar(passo)
 			pl.Brightness = 1.6
 			pl.Shadows = false
 			pl.Parent = luz
+			Vale.luz(luz, true)
 		end
 	end
 	for _, l in lampioes do
@@ -814,6 +957,125 @@ function Vale.montar(passo)
 	lampiao(4.4, 4.8, 43, 0.36, -12, false)
 	lampiao(-4.4, 4.8, 67, 0.36, 0, false)
 	lampiao(4.4, 4.8, 67, 0.36, 20, false)
+
+	-- pórtico no fim do cais: enquadra a coruja para quem chega
+	local portico = pasta("Portico")
+	for _, l in { -1, 1 } do
+		peca(portico, "Cylinder", V3(17, 1.3, 1.3), V3(l * 6.2, 5.5, 44), rgb(150, 58, 46), M.Wood, V3(0, 0, 90), true)
+		peca(portico, "Cylinder", V3(1.4, 2.1, 2.1), V3(l * 6.2, 2.4, 44), PEDRA_ESCURA, M.Slate, V3(0, 0, 90))
+		peca(portico, "Block", V3(8.6, 0.6, 3.4), V3(l * 4.1, 15.3, 44), TELHA, M.Slate, V3(0, 0, l * 7))
+		peca(portico, "Block", V3(1.4, 0.7, 3.8), V3(l * 8.6, 16, 44), TELHA_CLARA, M.Slate, V3(0, 0, l * 18))
+		peca(portico, "Cylinder", V3(0.5, 1.5, 1.5), V3(l * 0.85, 12.6, 44.75), PEDRA_CLARA, M.Slate, V3(0, 90, 0)) -- olhinhos da coruja
+		peca(portico, "Cylinder", V3(0.6, 0.6, 0.6), V3(l * 0.85, 12.6, 44.8), rgb(36, 30, 40), nil, V3(0, 90, 0))
+	end
+	peca(portico, "Block", V3(14.6, 0.9, 1.1), V3(0, 14.2, 44), rgb(150, 58, 46), M.Wood)
+	peca(portico, "Block", V3(13.2, 0.7, 0.8), V3(0, 11, 44), rgb(126, 46, 40), M.Wood)
+	peca(portico, "Block", V3(3.6, 2.6, 0.9), V3(0, 12.6, 44), MADEIRA_ESCURA, M.Wood)
+	peca(portico, "Block", V3(0.5, 0.5, 0.5), V3(0, 11.9, 44.7), rgb(178, 138, 84), M.Slate, V3(0, 0, 45))
+	for i, d in { { -7.5, 72, 2.6 }, { -10, 71, 2.1 }, { 8, 72.5, 2.4 } } do -- barris
+		local tampa = 2.5 + d[3] * 1.1
+		peca(portico, "Cylinder", V3(d[3] * 1.2, d[3], d[3]), V3(d[1], 2.5 + d[3] * 0.6, d[2]), MADEIRA, M.WoodPlanks, V3(0, i * 40, 90), true)
+		peca(portico, "Cylinder", V3(0.3, d[3] * 1.05, d[3] * 1.05), V3(d[1], tampa, d[2]), rgb(70, 66, 74), M.Metal, V3(0, 0, 90))
+		peca(portico, "Cylinder", V3(0.3, d[3] * 1.05, d[3] * 1.05), V3(d[1], 2.9, d[2]), rgb(70, 66, 74), M.Metal, V3(0, 0, 90))
+	end
+
+	-- vila: casas penduradas no paredão, com telhado azul contra a luz laranja
+	local vila = pasta("Vila")
+	for numero, d in Vale.CASAS do
+		local casa = Instance.new("Model")
+		casa.Name = "Casa" .. numero
+		casa.Parent = vila
+		local a, alto, e = math.rad(d[1]), d[2], d[3]
+		local ox, oz = math.sin(a) * 84, -math.cos(a) * 84
+		local ca, sa = math.cos(-a), math.sin(-a)
+		local function onde(x, y, z)
+			return V3(ox + (x * ca + z * sa) * e, alto + y * e, oz + (-x * sa + z * ca) * e)
+		end
+		local function k(forma, tx, ty, tz, x, y, z, cor, material, rx, ry, rz, solida)
+			return peca(casa, forma, V3(tx * e, ty * e, tz * e), onde(x, y, z), cor, material, V3(rx or 0, d[1] * -1 + (ry or 0), rz or 0), solida)
+		end
+		k("Block", 13, 0.7, 11, 0, 0, 0, MADEIRA, M.WoodPlanks, 0, 0, 0, true)
+		k("Block", 13.4, 0.5, 0.6, 0, -0.1, 5.4, MADEIRA_ESCURA, M.Wood)
+		for _, l in { -1, 1 } do
+			barra(casa, onde(l * 5, -0.4, 4.4), onde(l * 5, -9, -5.5), 0.8 * e, 0.8 * e, MADEIRA_ESCURA, M.Wood)
+			for _, z in { -4.6, 1.8 } do
+				k("Block", 0.7, 6.4, 0.7, l * 4.2, 3.4, z, MADEIRA_ESCURA, M.Wood)
+			end
+			k("Block", 0.4, 0.5, 6.4, l * 4.25, 3.4, -1.4, MADEIRA_ESCURA, M.Wood)
+			for i = 0, 2 do -- empena
+				k("Block", 8.2, 1.25, 5.8 - i * 2, 0, 6.9 + i * 1.2, -1.4, REBOCO, M.Plaster)
+			end
+			-- telhado: água da frente e de trás, com fileiras de telha
+			k("Block", 11.4, 0.55, 6.6, 0, 8.35, -1.4 + l * 2.6, TELHA, M.Slate, l * 37)
+			for i = 0, 3 do
+				local r = 0.6 + i * 1.6
+				k("Block", 11.6, 0.4, 0.55, 0, 10.65 - r * 0.6, -1.4 + l * r * 0.8, i % 2 == 0 and TELHA_CLARA or TELHA, M.Slate, l * 37)
+			end
+			for i = 0, 1 do -- guarda-corpo
+				k("Block", 0.35, 2.6, 0.35, l * 6.1, 1.6, 4.9 - i * 5, MADEIRA_ESCURA, M.Wood)
+			end
+			k("Block", 0.3, 0.3, 9.6, l * 6.1, 2.8, 0.2, MADEIRA, M.Wood)
+		end
+		k("Block", 8.4, 6, 6.4, 0, 3.3, -1.4, REBOCO, M.Plaster, 0, 0, 0, true)
+		k("Block", 11.9, 0.8, 1, 0, 10.75, -1.4, TELHA_CLARA, M.Slate)
+		k("Block", 8.6, 0.55, 0.5, 0, 6.1, 1.85, MADEIRA_ESCURA, M.Wood)
+		k("Block", 9, 0.3, 0.3, -1.6, 2.8, 4.9, MADEIRA, M.Wood)
+		for _, x in { -2.8, 0.4, 2.9 } do
+			k("Block", 0.35, 2.6, 0.35, x, 1.6, 4.9, MADEIRA_ESCURA, M.Wood)
+		end
+		k("Block", 2.5, 4.3, 0.3, -2, 2.45, 1.9, rgb(96, 50, 42), M.WoodPlanks)
+		k("Ball", 0.35, 0.35, 0.35, -1.2, 2.4, 2.15, rgb(214, 172, 92), M.Metal)
+		k("Block", 1.5, 3.2, 1.5, 2.6, 11, -3.4, PEDRA, M.Cobblestone) -- chaminé
+		for i, j in { { 1.9, 3.7, 1.85, 0 }, { 4.25, 3.9, -1.4, 90 }, { -4.25, 3.9, -1.4, 90 } } do
+			local lado = j[4] == 90
+			local jan = k("Block", 2.6, 2.4, 0.25, j[1], j[2], j[3], rgb(58, 52, 66), M.Glass, 0, j[4])
+			jan.Name = "Janela"
+			jan.CastShadow = false
+			local fora = lado and (j[1] > 0 and 0.16 or -0.16) or 0
+			local frente = lado and 0 or 0.16
+			for _, v in { -1, 1 } do
+				k("Block", 3.2, 0.32, 0.4, j[1] + fora, j[2] + v * 1.25, j[3] + frente, MADEIRA_ESCURA, M.Wood, 0, j[4])
+			end
+			k("Block", 0.22, 2.4, 0.35, j[1] + fora, j[2], j[3] + frente, MADEIRA_ESCURA, M.Wood, 0, j[4])
+			if passo >= 6 then
+				if i == 1 then
+					local pl = Instance.new("PointLight")
+					pl.Color = FOGO
+					pl.Range = 16
+					pl.Brightness = 1.4
+					pl.Shadows = false
+					pl.Parent = jan
+				end
+				Vale.luz(jan, true)
+			end
+		end
+		if passo >= 3 then
+			k("Elipse", 2.4, 1.5, 1.6, 1.9, 1.1, 2.7, rgb(96, 146, 70), M.Grass) -- floreira
+			k("Block", 3, 0.7, 1.1, 1.9, 0.8, 2.6, MADEIRA, M.Wood)
+			for i = -1, 1 do
+				k("Ball", 0.6, 0.6, 0.6, 1.9 + i * 0.8, 1.8, 3, i == 0 and rgb(255, 214, 120) or rgb(240, 120, 140))
+			end
+		end
+		local escada = Instance.new("TrussPart") -- sobe da margem até a varanda
+		escada.Name = "Escada"
+		local altura = math.ceil((alto - 2) / 2) * 2
+		escada.Size = V3(2, altura, 2)
+		local pe = onde(4.6, 0, 6.6)
+		escada.Position = V3(pe.X, alto + 0.35 - altura / 2, pe.Z)
+		escada.Orientation = V3(0, -d[1], 0)
+		escada.Color = if passo == 1 then CINZA else MADEIRA
+		escada.Material = if passo == 1 then M.SmoothPlastic else M.Wood
+		escada.Anchored = true
+		escada.Parent = casa
+	end
+
+	-- serras ao longe, para o vale não acabar no paredão
+	local serra = pasta("Serra")
+	for i = 0, 12 do
+		local a = math.rad(-84 + i * 14)
+		local r = 300 + i % 3 * 55
+		peca(serra, "Elipse", V3(sorte:NextNumber(170, 250), sorte:NextNumber(150, 215) + i % 3 * 38, 90), V3(math.sin(a) * r, -30, -math.cos(a) * r), ({ rgb(120, 96, 136), rgb(156, 124, 158), rgb(188, 150, 172) })[i % 3 + 1], M.SmoothPlastic, V3(0, -math.deg(a), sorte:NextNumber(-7, 7))).CastShadow = false
+	end
 
 	-- pedras até a ilha
 	local caminho = pasta("Caminho")
@@ -842,24 +1104,35 @@ function Vale.montar(passo)
 				local t = (k + 0.5) / 4
 				local x = a + (b - a) * t
 				local y = curva(x) + 3.4 - math.sin(t * math.pi) * 1.1
-				local bola = peca(ponte, "Ball", V3(0.62, 0.62, 0.62), V3(x, y, z), passo >= 6 and rgb(255, 214, 140) or rgb(240, 232, 214), passo >= 6 and M.Neon or M.SmoothPlastic)
+				local bola = peca(ponte, "Ball", V3(0.62, 0.62, 0.62), V3(x, y, z), rgb(240, 232, 214))
 				bola.Name = "Lampada"
+				if passo >= 6 then
+					Vale.luz(bola, true)
+				end
 				bola.CastShadow = false
 			end
 		end
 	end
 	for _, l in { -1, 1 } do
 		for _, z in { -9.4, -2.6 } do
-			peca(ponte, "Cylinder", V3(9, 1.3, 1.3), V3(l * 58, 46.5, z), MADEIRA_ESCURA, M.Wood, V3(0, 0, 90), true)
+			peca(ponte, "Cylinder", V3(9, 1.3, 1.3), V3(l * 58, 45.4, z), MADEIRA_ESCURA, M.Wood, V3(0, 0, 90), true)
 		end
-		local escada = Instance.new("TrussPart")
-		escada.Name = "Escada"
-		escada.Size = V3(2, 50, 2)
-		escada.Position = V3(l * 52.5, 20.5, 1.2)
-		escada.Color = if passo == 1 then CINZA else MADEIRA
-		escada.Material = if passo == 1 then M.SmoothPlastic else M.Wood
-		escada.Anchored = true
-		escada.Parent = ponte
+		for i = 0, 27 do -- degraus de pedra em volta da coluna
+			local g = i / 27 * math.pi * 2.5
+			local y = 5 + i / 27 * (Vale.TOPO_DA_COLUNA - 5.2)
+			local d = peca(ponte, "Block", V3(6.6, 1.1, 6.6), V3(l * (64 + math.cos(g) * 11), y - 0.55, -6 + math.sin(g) * 11), i % 3 == 0 and PEDRA_CLARA or PEDRA, M.Slate, V3(0, -l * math.deg(g), 0), true)
+			d.Name = "Degrau"
+			if i % 5 == 2 then -- lamparina na ponta do degrau
+				local x, z = l * (64 + math.cos(g) * 13.6), -6 + math.sin(g) * 13.6
+				peca(ponte, "Block", V3(0.4, 1.6, 0.4), V3(x, y + 0.8, z), MADEIRA_ESCURA, M.Wood)
+				local b = peca(ponte, "Ball", V3(0.9, 0.9, 0.9), V3(x, y + 1.9, z), PAPEL, M.Fabric)
+				b.Name = "Lampada"
+				b.CastShadow = false
+				if passo >= 6 then
+					Vale.luz(b, true)
+				end
+			end
+		end
 	end
 
 	---------------------------------------------------------------- 3: natureza
@@ -870,6 +1143,18 @@ function Vale.montar(passo)
 			o.pai = n
 			o.semente = o.semente or sorte:NextInteger(1, 9999)
 			return Kit.criar(nome, V3(x, y, z), o)
+		end
+		local function cedro(x, y, z, e) -- copa em saias redondas, mais clara em cima
+			local m = Instance.new("Model")
+			m.Name = "Cedro"
+			m.Parent = n
+			peca(m, "Cylinder", V3(7 * e, 1.3 * e, 1.3 * e), V3(x, y + 2.5 * e, z), MADEIRA_ESCURA, M.Wood, V3(0, 0, 90))
+			for i = 0, 5 do
+				local d = (9.4 - i * 1.5) * e
+				local tom = rgb(30, 74, 66):Lerp(rgb(98, 150, 96), i / 5)
+				peca(m, "Elipse", V3(d, 3.9 * e, d), V3(x + sorte:NextNumber(-0.25, 0.25) * e, y + (4.6 + i * 2.15) * e, z + sorte:NextNumber(-0.25, 0.25) * e), tom, M.Grass).Name = "Folha"
+			end
+			peca(m, "Elipse", V3(1.1 * e, 3.6 * e, 1.1 * e), V3(x, y + 17.4 * e, z), rgb(112, 164, 104), M.Grass)
 		end
 		planta("cerejeira", 38, 1.8, -1, { escala = 1.55, semente = 3 })
 		planta("margaridas", 31, 1.8, 4)
@@ -882,7 +1167,12 @@ function Vale.montar(passo)
 			local atras = x > -30 and x < 54 and z < 0
 			local y = if z < -70 then Vale.TOPO + 2 else 46 - math.max(0, z) * 0.14
 			if not atras then
-				planta(i % 3 == 1 and "carvalho" or "pinheiro", x, y, z, { escala = sorte:NextNumber(0.9, 1.5), paleta = i % 3 == 1 and Kit.PALETAS.verde or nil })
+				if i % 3 == 1 then
+					planta("carvalho", x, y, z, { escala = sorte:NextNumber(0.9, 1.4) })
+				else
+					cedro(x, y, z, sorte:NextNumber(0.95, 1.7))
+					cedro(x * 1.06 + sorte:NextNumber(-7, 7), y - 0.5, z * 1.06 + sorte:NextNumber(-7, 7), sorte:NextNumber(0.7, 1.1))
+				end
 			end
 		end
 		planta("arbusto", 9.4, 62.5, Vale.FUNDO + 1.6, { escala = 1.2 })
@@ -909,6 +1199,19 @@ function Vale.montar(passo)
 				end
 			end
 		end
+		for i = 0, 38 do -- cipós caindo do topo do paredão
+			local a = math.pi * 2 * (i + sorte:NextNumber(0, 0.8)) / 39
+			local x, z = math.sin(a) * 87.5, -math.cos(a) * 89
+			if not (z < -60 and x > -32 and x < 56) and z < 60 then
+				local topo = 43 - math.max(0, z) * 0.14
+				for k = 0, 1 do
+					local h = sorte:NextNumber(6, 17)
+					local v = peca(n, "Block", V3(0.55, h, 0.4), V3(x + math.cos(a) * k * 1.5, topo - h / 2, z + math.sin(a) * k * 1.5), k == 1 and rgb(94, 144, 74) or rgb(62, 108, 66), M.Grass, V3(sorte:NextNumber(-3, 3), -math.deg(a), sorte:NextNumber(-4, 4)))
+					v.Name = "Cipo"
+					v.CastShadow = false
+				end
+			end
+		end
 		-- musgo e cipó na coruja
 		for _, m in { { -5, 41.8, -1, 7, 4 }, { 4.6, 41.9, 1, 6, 5 }, { -10.8, 27.4, 0.5, 5, 7 }, { 10.6, 27.4, 1, 5, 6 }, { -8, 5.4, 9.5, 5, 4 }, { 9, 5.4, 8, 6, 4 } } do
 			c("Elipse", m[4], 1.5, m[5], m[1], m[2], m[3], rgb(96, 146, 70), M.Grass, 0, 0, -m[1] * 2.4)
@@ -928,7 +1231,7 @@ function Vale.montar(passo)
 		terreno.WaterWaveSpeed = 8
 	end
 	if passo >= 2 then
-		terreno:SetMaterialColor(M.Rock, rgb(104, 92, 96))
+		terreno:SetMaterialColor(M.Rock, rgb(128, 112, 114))
 		terreno:SetMaterialColor(M.Ground, rgb(112, 86, 68))
 		terreno:SetMaterialColor(M.Grass, rgb(98, 142, 66))
 	end
@@ -985,6 +1288,56 @@ function Vale.montar(passo)
 	return vale
 end
 
+---------------------------------------------------------------- estado do jogo
+-- Olhos da coruja. Com segundos, as pálpebras sobem devagar.
+function Vale.olhos(abertos, segundos)
+	local TweenService = game:GetService("TweenService")
+	for _, d in Vale.palpebras do
+		if abertos and segundos then
+			local alvo = V3(d.onde.X, d.onde.Y + 2.7, d.onde.Z)
+			local tween = TweenService:Create(d.peca, TweenInfo.new(segundos, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Size = V3(d.tamanho.X, 0.3, d.tamanho.Z), Position = alvo })
+			tween:Play()
+			task.delay(segundos, function()
+				d.peca.Transparency = 1
+			end)
+		else
+			d.peca.Size = d.tamanho
+			d.peca.Position = d.onde
+			d.peca.Transparency = if abertos then 1 else 0
+		end
+	end
+end
+
+-- Grupos que acendem juntos: "lago", "casas1", "ponte", "casas2", "olhos"
+function Vale.grupo(vale, nome)
+	local lista = {}
+	local function juntar(pai, chama)
+		for _, p in pai:GetDescendants() do
+			if p.Name == chama then
+				table.insert(lista, p)
+			end
+		end
+	end
+	if nome == "lago" then
+		for _, m in vale.Lampioes:GetChildren() do
+			if m.Name == "Flutua" then
+				table.insert(lista, m:FindFirstChild("Luz"))
+			end
+		end
+	elseif nome == "ponte" then
+		juntar(vale.Ponte, "Lampada")
+	elseif nome == "olhos" then
+		juntar(vale.Coruja, "Olho")
+	else
+		for i, casa in vale.Vila:GetChildren() do
+			if (i % 2 == 1) == (nome == "casas1") then
+				juntar(casa, "Janela")
+			end
+		end
+	end
+	return lista
+end
+
 ---------------------------------------------------------------- 5: céu
 function Vale.ceu(passo)
 	local L = game:GetService("Lighting")
@@ -994,6 +1347,7 @@ function Vale.ceu(passo)
 			e = Instance.new(classe)
 			e.Parent = pai
 		end
+		e.Name = classe -- o jogo procura por este nome
 		for k, v in dados do
 			e[k] = v
 		end
@@ -1021,19 +1375,29 @@ return Vale
       </Properties>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="4">
+  <Item class="ServerScriptService" referent="6">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Script" referent="5">
+    <Item class="Script" referent="7">
       <Properties>
-        <string name="Name">Montar</string>
+        <string name="Name">Jogo</string>
         <token name="RunContext">0</token>
-        <string name="Source"><![CDATA[-- Monta o vale quando o jogo começa. Troque o 6 por 0, 1, 2, 3, 4 ou 5 para ver cada passo.
-local PASSO = 6
-local Vale = require(game:GetService("ReplicatedStorage"):WaitForChild("Vale"))
-Vale.montar(PASSO)
+        <string name="Source"><![CDATA[-- Vale dos Lampiões: o servidor decide tudo. O jogador só anda; nada do que ele envia é usado.
+local PASSO = 6 -- 0 a 5 mostram só as etapas do mapa, sem jogo
 
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Vale = require(ReplicatedStorage:WaitForChild("Vale"))
+local Regras = require(ReplicatedStorage:WaitForChild("Regras"))
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+
+local evento = Instance.new("RemoteEvent")
+evento.Name = "ValeEvento"
+evento.Parent = ReplicatedStorage
+
+local vale = Vale.montar(PASSO)
 local inicio = Instance.new("SpawnLocation")
 inicio.Name = "Inicio"
 inicio.Size = Vector3.new(6, 0.4, 6)
@@ -1044,30 +1408,765 @@ inicio.Anchored = true
 inicio.Neutral = true
 inicio.Duration = 0
 inicio.Parent = workspace
+if PASSO < 6 then
+	return
+end
+
+---------------------------------------------------------------- salvamento
+local ok, loja = pcall(function()
+	return DataStoreService:GetDataStore(Config.salvamento)
+end)
+if not ok then
+	loja = nil
+	warn("[Vale] Sem salvamento: publique o jogo e ative Studio Access to API Services.")
+end
+
+local function tentar(f)
+	for tentativa = 1, 3 do
+		local certo, resposta = pcall(f)
+		if certo then
+			return true, resposta
+		end
+		if tentativa == 3 then
+			warn("[Vale] Salvamento falhou:", resposta)
+		else
+			task.wait(tentativa)
+		end
+	end
+	return false, nil
+end
+
+local sessoes = {} -- [Player] = { salvo, ganhos, rodada, salvando }
+
+local function mostrar(jogador)
+	local s = sessoes[jogador]
+	if not s then
+		return
+	end
+	local total = Regras.somar(s.salvo, s.ganhos)
+	jogador:SetAttribute("Vagalumes", total.vagalumes)
+	jogador:SetAttribute("Melhor", total.melhor)
+	jogador:SetAttribute("NaRodada", s.rodada)
+	local placar = jogador:FindFirstChild("leaderstats")
+	if placar then
+		placar["Lampiões"].Value = total.lampioes
+		placar.Despertares.Value = total.despertares
+	end
+end
+
+-- Grava só o que foi ganho desde a última vez, somado ao que já existe. Falha ao carregar não apaga nada.
+local function salvar(jogador)
+	local s = sessoes[jogador]
+	if not loja or not s or s.salvando then
+		return
+	end
+	local parte = s.ganhos
+	if parte.lampioes == 0 and parte.despertares == 0 and parte.vagalumes == 0 and parte.melhor == 0 then
+		return
+	end
+	s.salvando = true
+	s.enviando = parte
+	s.ganhos = Regras.limpar(nil)
+	s.salvo = Regras.somar(s.salvo, parte)
+	local certo, novo = tentar(function()
+		return loja:UpdateAsync("j_" .. jogador.UserId, function(antigo)
+			return Regras.somar(Regras.limpar(antigo), parte)
+		end)
+	end)
+	if certo and novo then
+		s.salvo = Regras.limpar(novo)
+	elseif not certo then
+		s.ganhos = Regras.somar(s.ganhos, parte) -- tenta de novo depois
+		s.salvo = s.base
+	end
+	s.base = s.salvo
+	s.salvando = false
+	mostrar(jogador)
+end
+
+---------------------------------------------------------------- lampião na mão
+local function darLampiao(personagem)
+	local mao = personagem:WaitForChild("RightHand", 3) or personagem:FindFirstChild("Right Arm")
+	if not mao or personagem:FindFirstChild("LampiaoDeMao") then
+		return
+	end
+	local modelo = Instance.new("Model")
+	modelo.Name = "LampiaoDeMao"
+	local function peca(tamanho, x, y, z, cor, material)
+		local p = Instance.new("Part")
+		p.Size = tamanho
+		p.Color = cor
+		p.Material = material
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CanQuery = false
+		p.Massless = true
+		p.CFrame = mao.CFrame
+		p.Parent = modelo
+		local solda = Instance.new("Weld")
+		solda.Part0 = mao
+		solda.Part1 = p
+		solda.C0 = CFrame.new(x, y - mao.Size.Y / 2, z)
+		solda.Parent = p
+		return p
+	end
+	local madeira = Color3.fromRGB(74, 50, 42)
+	peca(Vector3.new(0.12, 0.7, 0.12), 0, -0.3, 0, madeira, Enum.Material.Wood)
+	peca(Vector3.new(0.95, 0.14, 0.95), 0, -0.68, 0, madeira, Enum.Material.Wood)
+	peca(Vector3.new(0.95, 0.14, 0.95), 0, -1.72, 0, madeira, Enum.Material.Wood)
+	local fogo = peca(Vector3.new(0.7, 0.9, 0.7), 0, -1.2, 0, Color3.fromRGB(255, 146, 58), Enum.Material.Neon)
+	local luz = Instance.new("PointLight")
+	luz.Color = Color3.fromRGB(255, 170, 90)
+	luz.Range = 18
+	luz.Brightness = 1.5
+	luz.Parent = fogo
+	modelo.Parent = personagem
+end
+
+---------------------------------------------------------------- rodada
+local lago = Vale.grupo(vale, "lago")
+local TOTAL = #lago
+local acesos, quantos, comeco, fase = {}, 0, nil, "escuro"
+
+local function acenderGrupo(nome, aceso)
+	for _, p in Vale.grupo(vale, nome) do
+		Vale.luz(p, aceso)
+	end
+end
+
+local function novaNoite()
+	fase = "vento"
+	vale:SetAttribute("Fase", fase)
+	for _, nome in { "olhos", "casas2", "ponte", "casas1" } do
+		acenderGrupo(nome, false)
+	end
+	Vale.olhos(false)
+	for i, p in lago do
+		Vale.luz(p, false)
+		p.Parent:SetAttribute("Aceso", false)
+		if i % 8 == 0 then
+			task.wait(0.15)
+		end
+	end
+	acesos, quantos, comeco = {}, 0, nil
+	for jogador, s in sessoes do
+		s.rodada = 0
+		mostrar(jogador)
+	end
+	vale:SetAttribute("Total", TOTAL)
+	vale:SetAttribute("Acesos", 0)
+	fase = "escuro"
+	vale:SetAttribute("Fase", fase)
+end
+
+local function despertar()
+	fase = "desperta"
+	local tempo = math.max(1, math.floor(os.clock() - comeco))
+	vale:SetAttribute("Tempo", tempo)
+	for jogador, s in sessoes do
+		if s.rodada > 0 then -- só conta para quem ajudou
+			s.ganhos.despertares += 1
+			local antes = Regras.somar(s.salvo, s.ganhos).melhor
+			s.ganhos.melhor = Regras.melhorTempo(s.ganhos.melhor, tempo)
+			jogador:SetAttribute("Recorde", antes == 0 or tempo < antes)
+		else
+			jogador:SetAttribute("Recorde", false)
+		end
+		mostrar(jogador)
+	end
+	vale:SetAttribute("Fase", fase)
+	task.wait(2) -- a câmera chega antes de os olhos abrirem
+	acenderGrupo("olhos", true)
+	Vale.olhos(true, 1.6)
+	for jogador in table.clone(sessoes) do
+		task.spawn(salvar, jogador)
+	end
+	task.wait(Config.festa)
+	novaNoite()
+end
+
+local function acender(i, jogador)
+	if acesos[i] or fase ~= "escuro" then
+		return
+	end
+	acesos[i] = true
+	quantos += 1
+	comeco = comeco or os.clock()
+	Vale.luz(lago[i], true)
+	lago[i].Parent:SetAttribute("Aceso", true)
+	local s = sessoes[jogador]
+	s.rodada += 1
+	s.ganhos.lampioes += 1
+	mostrar(jogador)
+	vale:SetAttribute("Acesos", quantos)
+	evento:FireAllClients("aceso", lago[i].Position, quantos)
+	for _, m in Regras.marcos(quantos - 1, quantos, TOTAL) do
+		acenderGrupo(m.grupo, true)
+		evento:FireAllClients("marco", m.titulo)
+	end
+	if quantos >= TOTAL then
+		task.spawn(despertar)
+	end
+end
+
+local function procurar()
+	for jogador, s in sessoes do
+		local personagem = jogador.Character
+		local raiz = personagem and personagem:FindFirstChild("HumanoidRootPart")
+		local humano = personagem and personagem:FindFirstChildOfClass("Humanoid")
+		if raiz and humano and humano.Health > 0 then
+			local p = raiz.Position
+			if fase == "escuro" then
+				for i, luz in lago do
+					if not acesos[i] and (luz.Position - p).Magnitude < Regras.ALCANCE then
+						acender(i, jogador)
+					end
+				end
+			end
+			for k, onde in Vale.VAGALUMES do
+				local tem = Regras.somar(s.salvo, s.ganhos).vagalumes
+				if bit32.extract(tem, k - 1) == 0 and s.carregou and (onde - p).Magnitude < Regras.ALCANCE_VAGALUME then
+					s.ganhos.vagalumes = bit32.bor(s.ganhos.vagalumes, bit32.lshift(1, k - 1))
+					mostrar(jogador)
+					evento:FireClient(jogador, "vagalume", onde, k)
+				end
+			end
+		end
+	end
+end
+
+---------------------------------------------------------------- jogadores
+local function entrou(jogador)
+	if sessoes[jogador] then
+		return
+	end
+	local vazio = Regras.limpar(nil)
+	local s = { salvo = vazio, base = vazio, ganhos = Regras.limpar(nil), rodada = 0, salvando = false, carregou = false }
+	sessoes[jogador] = s
+	local placar = Instance.new("Folder")
+	placar.Name = "leaderstats"
+	for _, nome in { "Lampiões", "Despertares" } do
+		local v = Instance.new("IntValue")
+		v.Name = nome
+		v.Parent = placar
+	end
+	placar.Parent = jogador
+	jogador.CharacterAdded:Connect(darLampiao)
+	if jogador.Character then
+		task.spawn(darLampiao, jogador.Character)
+	end
+	if loja then
+		local certo, dados = tentar(function()
+			return loja:GetAsync("j_" .. jogador.UserId)
+		end)
+		if certo and s.salvo == vazio then
+			s.salvo = Regras.limpar(dados)
+			s.base = s.salvo
+		end
+	end
+	s.carregou = true
+	mostrar(jogador)
+end
+
+Players.PlayerAdded:Connect(entrou)
+Players.PlayerRemoving:Connect(function(jogador)
+	while sessoes[jogador] and sessoes[jogador].salvando do
+		task.wait(0.1)
+	end
+	salvar(jogador)
+	sessoes[jogador] = nil
+end)
+game:BindToClose(function()
+	local faltam = 0
+	for jogador in table.clone(sessoes) do
+		faltam += 1
+		task.spawn(function()
+			while sessoes[jogador] and sessoes[jogador].salvando do
+				task.wait(0.1)
+			end
+			salvar(jogador)
+			faltam -= 1
+		end)
+	end
+	local limite = os.clock() + 25
+	while faltam > 0 and os.clock() < limite do
+		task.wait(0.1)
+	end
+end)
+
+novaNoite()
+for _, jogador in Players:GetPlayers() do
+	task.spawn(entrou, jogador)
+end
+task.spawn(function()
+	while true do
+		task.wait(120)
+		for jogador in table.clone(sessoes) do
+			task.spawn(salvar, jogador)
+		end
+	end
+end)
+while true do
+	task.wait(0.12)
+	procurar()
+end
 ]]></string>
       </Properties>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="6">
+  <Item class="StarterPlayer" referent="8">
     <Properties>
       <string name="Name">StarterPlayer</string>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="7">
+    <Item class="StarterPlayerScripts" referent="9">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="8">
+      <Item class="LocalScript" referent="10">
         <Properties>
-          <string name="Name">Vida</string>
-          <string name="Source"><![CDATA[-- Movimento só na tela de cada jogador: lampiões boiando e cachoeiras descendo.
+          <string name="Name">Cliente</string>
+          <string name="Source"><![CDATA[-- Tudo o que só aparece na tela de cada jogador: abertura, painel, luz do vale, efeitos e movimento.
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local GuiService = game:GetService("GuiService")
-local vale = workspace:WaitForChild("Vale", 60)
-if not vale then
-	return
-end
-task.wait(1)
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Regras = require(ReplicatedStorage:WaitForChild("Regras"))
+local Config = require(ReplicatedStorage:WaitForChild("Config"))
+local Vale = require(ReplicatedStorage:WaitForChild("Vale"))
 
+local jogador = Players.LocalPlayer
+local evento = ReplicatedStorage:WaitForChild("ValeEvento")
+local vale = workspace:WaitForChild("Vale")
+while vale:GetAttribute("Fase") ~= "escuro" and vale:GetAttribute("Fase") ~= "desperta" do
+	vale:GetAttributeChangedSignal("Fase"):Wait()
+end
+
+local rgb = Color3.fromRGB
+local NOITE, PAPEL, OURO, SUAVE = rgb(22, 18, 34), rgb(255, 244, 224), rgb(255, 190, 96), rgb(196, 184, 204)
+local TITULO, FORTE, TEXTO = Enum.Font.Merriweather, Enum.Font.BuilderSansBold, Enum.Font.BuilderSansMedium
+local calmo = GuiService.ReducedMotionEnabled
+
+local function novo(classe, dados, pai)
+	local o = Instance.new(classe)
+	for k, v in dados do
+		o[k] = v
+	end
+	o.Parent = pai
+	return o
+end
+local function animar(o, segundos, alvo, estilo, sentido)
+	local t = TweenService:Create(o, TweenInfo.new(segundos, estilo or Enum.EasingStyle.Quad, sentido or Enum.EasingDirection.Out), alvo)
+	t:Play()
+	return t
+end
+
+---------------------------------------------------------------- som
+local sons = novo("Folder", { Name = "SonsDoVale" }, workspace)
+local function tocar(nome, tom, volume)
+	local id = Config[nome]
+	local som = novo("Sound", {
+		SoundId = if id ~= 0 then "rbxassetid://" .. id else "rbxasset://sounds/electronicpingshort.wav",
+		PlaybackSpeed = tom or 1,
+		Volume = volume or 0.4,
+		PlayOnRemove = false,
+	}, sons)
+	som.Ended:Once(function()
+		som:Destroy()
+	end)
+	som:Play()
+	task.delay(8, function()
+		som:Destroy()
+	end)
+end
+local function tocarNotas(nome, notas, volume)
+	if Config[nome] ~= 0 then
+		tocar(nome, 1, volume)
+		return
+	end
+	task.spawn(function()
+		for _, n in notas do
+			tocar(nome, 2 ^ (n / 12), volume)
+			task.wait(0.14)
+		end
+	end)
+end
+if Config.musica ~= 0 then
+	novo("Sound", { SoundId = "rbxassetid://" .. Config.musica, Looped = true, Volume = 0.25 }, sons):Play()
+end
+
+---------------------------------------------------------------- luz do vale: volta a cor conforme os lampiões acendem
+local ar, cor = Lighting:WaitForChild("Atmosphere"), Lighting:WaitForChild("ColorCorrectionEffect")
+local ESCURO = {
+	luz = { Ambient = rgb(58, 70, 108), OutdoorAmbient = rgb(80, 94, 136), ColorShift_Top = rgb(120, 146, 200), Brightness = 0.9, ExposureCompensation = -0.1 },
+	ar = { Color = rgb(112, 130, 172), Decay = rgb(66, 76, 120), Density = 0.4, Haze = 2.4, Glare = 0 },
+	cor = { Saturation = -0.4, Contrast = 0.04, TintColor = rgb(206, 218, 255) },
+}
+local ACESO = {
+	luz = { Ambient = rgb(92, 70, 104), OutdoorAmbient = rgb(128, 98, 136), ColorShift_Top = rgb(255, 170, 112), Brightness = 2.2, ExposureCompensation = 0.15 },
+	ar = { Color = rgb(255, 186, 156), Decay = rgb(150, 92, 150), Density = 0.32, Haze = 1.7, Glare = 0.35 },
+	cor = { Saturation = 0.14, Contrast = 0.1, TintColor = rgb(255, 240, 234) },
+}
+local function clima(segundos)
+	local total = vale:GetAttribute("Total") or 1
+	local t = if vale:GetAttribute("Fase") == "desperta" then 1 else (vale:GetAttribute("Acesos") or 0) / total * 0.8
+	for nome, objeto in { luz = Lighting, ar = ar, cor = cor } do
+		local alvo = {}
+		for k, a in ESCURO[nome] do
+			local b = ACESO[nome][k]
+			alvo[k] = if type(a) == "number" then a + (b - a) * t else a:Lerp(b, t)
+		end
+		animar(objeto, segundos, alvo, Enum.EasingStyle.Sine)
+	end
+end
+
+---------------------------------------------------------------- tela
+local tela = novo("ScreenGui", { Name = "ValeTela", ResetOnSpawn = false, DisplayOrder = 5, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, jogador:WaitForChild("PlayerGui"))
+local cinema = novo("ScreenGui", { Name = "ValeCinema", ResetOnSpawn = false, DisplayOrder = 8, IgnoreGuiInset = true, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, jogador.PlayerGui)
+local escalas = {}
+local function escala(pai)
+	table.insert(escalas, novo("UIScale", {}, pai))
+end
+local function medir()
+	local v = workspace.CurrentCamera.ViewportSize
+	local e = math.clamp(math.min(v.X / 620, v.Y / 540, 0.55 + v.Y / 1300), 0.55, 1.35) -- no celular não encolhe demais
+	for _, u in escalas do
+		u.Scale = e
+	end
+end
+local function texto(pai, nome, frase, fonte, tamanho, tinta, posicao, area, alinhar)
+	return novo("TextLabel", {
+		Name = nome, Text = frase, Font = fonte, TextSize = tamanho, TextColor3 = tinta, BackgroundTransparency = 1,
+		Position = posicao, Size = area, TextXAlignment = alinhar or Enum.TextXAlignment.Center,
+	}, pai)
+end
+local function redondo(pai, raio)
+	novo("UICorner", { CornerRadius = raio }, pai)
+end
+local function contorno(pai, tinta, transparencia)
+	novo("UIStroke", { Color = tinta, Thickness = 1.5, Transparency = transparencia }, pai)
+end
+
+-- desenho de um lampião pequeno, feito de peças (não depende de imagem enviada)
+local function icone(pai, posicao)
+	local f = novo("Frame", { Name = "Icone", BackgroundTransparency = 1, Position = posicao, Size = UDim2.fromOffset(34, 44) }, pai)
+	local luz = novo("Frame", { Name = "Luz", BackgroundColor3 = OURO, BorderSizePixel = 0, Position = UDim2.fromOffset(6, 11), Size = UDim2.fromOffset(22, 25) }, f)
+	redondo(luz, UDim.new(0, 3))
+	novo("UIGradient", { Color = ColorSequence.new(rgb(255, 232, 170), rgb(255, 140, 56)), Rotation = 90 }, luz)
+	for _, d in { { 13, 0, 8, 4 }, { 2, 6, 30, 5 }, { 4, 36, 26, 5 }, { 16, 11, 2, 25 } } do
+		local b = novo("Frame", { BackgroundColor3 = rgb(94, 60, 48), BorderSizePixel = 0, Position = UDim2.fromOffset(d[1], d[2]), Size = UDim2.fromOffset(d[3], d[4]) }, f)
+		redondo(b, UDim.new(0, 2))
+	end
+	return f
+end
+
+local painel = novo("CanvasGroup", { Name = "Painel", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(372, 78), BackgroundColor3 = NOITE, BackgroundTransparency = 0.22, GroupTransparency = 1 }, tela)
+redondo(painel, UDim.new(0, 18))
+contorno(painel, OURO, 0.62)
+escala(painel)
+icone(painel, UDim2.fromOffset(20, 14))
+local numero = texto(painel, "Numero", "0", FORTE, 34, PAPEL, UDim2.fromOffset(66, 6), UDim2.fromOffset(52, 38), Enum.TextXAlignment.Left)
+local deTotal = texto(painel, "Total", "de 46", TEXTO, 18, SUAVE, UDim2.fromOffset(112, 15), UDim2.fromOffset(70, 24), Enum.TextXAlignment.Left)
+local missao = texto(painel, "Missao", "", TEXTO, 16, SUAVE, UDim2.fromOffset(66, 53), UDim2.fromOffset(290, 20), Enum.TextXAlignment.Left)
+local trilho = novo("Frame", { Name = "Trilho", BackgroundColor3 = rgb(74, 62, 92), BorderSizePixel = 0, Position = UDim2.fromOffset(66, 44), Size = UDim2.fromOffset(286, 7) }, painel)
+redondo(trilho, UDim.new(1, 0))
+local barra = novo("Frame", { Name = "Barra", BackgroundColor3 = OURO, BorderSizePixel = 0, Size = UDim2.fromScale(0, 1) }, trilho)
+redondo(barra, UDim.new(1, 0))
+for _, m in Regras.MARCOS do
+	novo("Frame", { Name = "Marco", BackgroundColor3 = NOITE, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(m.parte, 0), Size = UDim2.new(0, 3, 1, 0) }, trilho)
+end
+local bolinhas = {}
+for i = 1, 5 do -- vaga-lumes dourados
+	local b = novo("Frame", { Name = "Vagalume" .. i, BackgroundColor3 = rgb(86, 74, 104), BorderSizePixel = 0, Position = UDim2.fromOffset(262 + i * 16, 20), Size = UDim2.fromOffset(11, 11) }, painel)
+	redondo(b, UDim.new(1, 0))
+	bolinhas[i] = b
+end
+
+local aviso = novo("CanvasGroup", { Name = "Aviso", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Size = UDim2.fromOffset(620, 84), BackgroundTransparency = 1, GroupTransparency = 1 }, tela)
+escala(aviso)
+local avisoTitulo = texto(aviso, "Titulo", "", TITULO, 34, PAPEL, UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 46))
+local avisoLinha = texto(aviso, "Linha", "", TEXTO, 19, OURO, UDim2.fromOffset(0, 48), UDim2.new(1, 0, 0, 26))
+novo("UIStroke", { Color = NOITE, Thickness = 2, Transparency = 0.3 }, avisoTitulo)
+novo("UIStroke", { Color = NOITE, Thickness = 1.5, Transparency = 0.3 }, avisoLinha)
+local vez = 0
+local function avisar(titulo, linha)
+	vez += 1
+	local minha = vez
+	avisoTitulo.Text, avisoLinha.Text = titulo, linha
+	aviso.Position = UDim2.fromScale(0.5, if calmo then 0.3 else 0.33)
+	animar(aviso, 0.35, { GroupTransparency = 0, Position = UDim2.fromScale(0.5, 0.3) })
+	task.delay(3.2, function()
+		if vez == minha then
+			animar(aviso, 0.6, { GroupTransparency = 1 })
+		end
+	end)
+end
+
+-- faixas de cinema e cartões grandes
+local faixas = {}
+for i, y in { 0, 1 } do
+	faixas[i] = novo("Frame", { Name = "Faixa" .. i, BackgroundColor3 = rgb(8, 6, 14), BorderSizePixel = 0, AnchorPoint = Vector2.new(0, y), Position = UDim2.fromScale(0, y), Size = UDim2.fromScale(1, 0) }, cinema)
+end
+local function cartao(nome, altura)
+	local c = novo("CanvasGroup", { Name = nome, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(760, altura), BackgroundTransparency = 1, GroupTransparency = 1, Visible = false }, cinema)
+	escala(c)
+	local fundo = novo("Frame", { Name = "Fundo", BackgroundColor3 = NOITE, BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 0 }, c)
+	novo("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.4), NumberSequenceKeypoint.new(0.75, 0.4), NumberSequenceKeypoint.new(1, 1) }) }, fundo)
+	return c
+end
+local function filete(pai, y)
+	local f = novo("Frame", { Name = "Filete", BackgroundColor3 = OURO, BorderSizePixel = 0, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, y), Size = UDim2.fromOffset(300, 2) }, pai)
+	novo("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) }, f)
+end
+local function abrir(c, visivel)
+	c.Visible = true
+	animar(c, 0.6, { GroupTransparency = if visivel then 0 else 1 })
+	for _, f in faixas do
+		animar(f, 0.8, { Size = UDim2.fromScale(1, if visivel then 0.11 else 0) }, Enum.EasingStyle.Cubic)
+	end
+	animar(painel, 0.4, { GroupTransparency = if visivel then 1 else 0 })
+	if not visivel then
+		task.delay(0.65, function()
+			if c.GroupTransparency > 0.95 then
+				c.Visible = false
+			end
+		end)
+	end
+end
+
+local capa = cartao("Abertura", 330)
+texto(capa, "Titulo", "Vale dos Lampiões", TITULO, 68, PAPEL, UDim2.fromOffset(0, 10), UDim2.new(1, 0, 0, 90))
+filete(capa, 112)
+texto(capa, "Linha", "O vento apagou o vale, e a coruja dormiu.", TEXTO, 24, PAPEL, UDim2.fromOffset(0, 130), UDim2.new(1, 0, 0, 30))
+texto(capa, "Linha2", "Acenda os lampiões para ela acordar.", TEXTO, 24, OURO, UDim2.fromOffset(0, 162), UDim2.new(1, 0, 0, 30))
+local entrar = novo("TextButton", { Name = "Entrar", Text = "Entrar no vale", Font = FORTE, TextSize = 24, TextColor3 = NOITE, BackgroundColor3 = OURO, AutoButtonColor = true, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 232), Size = UDim2.fromOffset(250, 60) }, capa)
+redondo(entrar, UDim.new(0, 16))
+
+local fim = cartao("Fim", 250)
+texto(fim, "Titulo", "A coruja acordou", TITULO, 60, PAPEL, UDim2.fromOffset(0, 6), UDim2.new(1, 0, 0, 80))
+filete(fim, 94)
+local fimTempo = texto(fim, "Tempo", "", FORTE, 40, OURO, UDim2.fromOffset(0, 108), UDim2.new(1, 0, 0, 50))
+local fimLinha = texto(fim, "Linha", "", TEXTO, 23, PAPEL, UDim2.fromOffset(0, 162), UDim2.new(1, 0, 0, 30))
+local fimRecorde = texto(fim, "Recorde", "", TEXTO, 19, SUAVE, UDim2.fromOffset(0, 196), UDim2.new(1, 0, 0, 26))
+for _, c in { capa, fim } do -- sombra leve: o texto se lê sobre qualquer fundo
+	for _, t in c:GetChildren() do
+		if t:IsA("TextLabel") then
+			novo("UIStroke", { Color = NOITE, Thickness = 2, Transparency = 0.35 }, t)
+		end
+	end
+end
+
+local function atualizar(pular)
+	local n, total = vale:GetAttribute("Acesos") or 0, vale:GetAttribute("Total") or 46
+	numero.Text = tostring(n)
+	deTotal.Text = "de " .. total
+	deTotal.Position = UDim2.fromOffset(if n < 10 then 92 else 112, 15)
+	animar(barra, 0.3, { Size = UDim2.fromScale(n / total, 1) })
+	local fase = vale:GetAttribute("Fase")
+	missao.Text = if fase == "desperta" then "O vale está em festa!"
+		elseif total - n <= 6 and n > 0 then "Faltam poucos: siga as luzes douradas"
+		else "Chegue perto de um lampião para acender"
+	if pular and not calmo then
+		numero.TextSize = 44
+		animar(numero, 0.3, { TextSize = 34 }, Enum.EasingStyle.Back)
+	end
+end
+local function atualizarVagalumes()
+	local tem = jogador:GetAttribute("Vagalumes") or 0
+	for i, b in bolinhas do
+		b.BackgroundColor3 = if bit32.extract(tem, i - 1) == 1 then rgb(255, 224, 120) else rgb(86, 74, 104)
+	end
+end
+
+---------------------------------------------------------------- câmera
+local filmando = 0
+local function filmar(planos) -- { { de, olha, para, olhaPara, segundos }, ... }
+	filmando += 1
+	local minha = filmando
+	local camera = workspace.CurrentCamera
+	camera.CameraType = Enum.CameraType.Scriptable
+	for _, p in planos do
+		camera.CFrame = CFrame.lookAt(p[1], p[2])
+		if calmo then
+			camera.CFrame = CFrame.lookAt(p[3], p[4])
+		else
+			animar(camera, p[5], { CFrame = CFrame.lookAt(p[3], p[4]) }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+		end
+		task.wait(p[5])
+		if filmando ~= minha then
+			return
+		end
+	end
+end
+local function soltarCamera()
+	filmando += 1
+	local camera = workspace.CurrentCamera
+	animar(camera, 0, { CFrame = camera.CFrame }) -- para o movimento que ainda estiver andando
+	camera.CameraType = Enum.CameraType.Custom
+end
+
+---------------------------------------------------------------- efeitos
+local efeitos = novo("Folder", { Name = "EfeitosDoVale" }, workspace)
+local function parte(dados)
+	local base = { Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false, CastShadow = false, Material = Enum.Material.Neon }
+	for k, v in dados do
+		base[k] = v
+	end
+	return novo("Part", base, efeitos)
+end
+local faisca = parte({ Name = "Faisca", Size = Vector3.new(1, 1, 1), Transparency = 1 })
+local brasas = novo("ParticleEmitter", {
+	Enabled = false, Rate = 0, Color = ColorSequence.new(rgb(255, 214, 130), rgb(255, 120, 50)),
+	Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.42), NumberSequenceKeypoint.new(1, 0) }),
+	Lifetime = NumberRange.new(0.6, 1.3), Speed = NumberRange.new(4, 10), Acceleration = Vector3.new(0, 5, 0), Drag = 3,
+	SpreadAngle = Vector2.new(180, 180), LightEmission = 1,
+}, faisca)
+
+local function acendeu(onde, n)
+	faisca.Position = onde
+	brasas:Emit(if calmo then 6 else 18)
+	local anel = parte({ Name = "Anel", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.08, 4, 4), Position = Vector3.new(onde.X, 0.15, onde.Z), Orientation = Vector3.new(0, 0, 90), Color = rgb(255, 190, 110), Transparency = 0.45 })
+	animar(anel, 0.8, { Size = Vector3.new(0.08, 17, 17), Transparency = 1 })
+	task.delay(0.85, function()
+		anel:Destroy()
+	end)
+	tocar("lampiao", Regras.nota(n), 0.4)
+end
+
+-- lanternas de papel subindo na festa
+local sobem = {}
+local function soltarLanternas()
+	local r = Random.new()
+	for i = 1, if calmo then 12 else 42 do
+		task.delay(i * 0.11, function()
+			local lado = r:NextNumber(1.6, 3)
+			local p = parte({ Name = "LanternaDePapel", Size = Vector3.new(lado, lado * 1.35, lado), Color = rgb(255, r:NextInteger(140, 184), r:NextInteger(66, 110)), Position = Vector3.new(r:NextNumber(-55, 60), 3, r:NextNumber(-68, 34)) })
+			table.insert(sobem, { p = p, base = p.Position, comeco = os.clock(), v = r:NextNumber(4.5, 7.5), f = r:NextNumber(0, 6) })
+		end)
+	end
+end
+
+-- vaga-lumes dourados que este jogador ainda não achou
+local dourados = {}
+local function mostrarDourados()
+	local tem = jogador:GetAttribute("Vagalumes")
+	if tem == nil then
+		return
+	end
+	for i, onde in Vale.VAGALUMES do
+		local achou = bit32.extract(tem, i - 1) == 1
+		if not achou and not dourados[i] then
+			local p = parte({ Name = "Dourado", Shape = Enum.PartType.Ball, Size = Vector3.new(0.9, 0.9, 0.9), Color = rgb(255, 226, 120), Position = onde })
+			novo("PointLight", { Color = rgb(255, 214, 110), Range = 12, Brightness = 2 }, p)
+			dourados[i] = { p = p, onde = onde }
+		elseif achou and dourados[i] then
+			dourados[i].p:Destroy()
+			dourados[i] = nil
+		end
+	end
+	atualizarVagalumes()
+end
+
+-- quando faltam poucos, um ponto dourado mostra onde estão
+local guias = {}
+local function atualizarGuias()
+	local n, total = vale:GetAttribute("Acesos") or 0, vale:GetAttribute("Total") or 46
+	local mostrar = vale:GetAttribute("Fase") == "escuro" and n > 0 and total - n <= 6
+	for m, g in guias do
+		if not mostrar or m:GetAttribute("Aceso") then
+			g:Destroy()
+			guias[m] = nil
+		end
+	end
+	if not mostrar then
+		return
+	end
+	for _, m in vale.Lampioes:GetChildren() do
+		if m.Name == "Flutua" and not m:GetAttribute("Aceso") and not guias[m] then
+			local g = novo("BillboardGui", { Name = "Guia", Adornee = m:FindFirstChild("Luz"), Size = UDim2.fromOffset(18, 18), StudsOffset = Vector3.new(0, 5, 0), AlwaysOnTop = true }, tela)
+			local b = novo("Frame", { BackgroundColor3 = OURO, BorderSizePixel = 0, Rotation = 45, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.6, 0.6) }, g)
+			contorno(b, NOITE, 0.2)
+			guias[m] = g
+		end
+	end
+end
+
+---------------------------------------------------------------- acontecimentos
+local dentro = false
+evento.OnClientEvent:Connect(function(tipo, a, b)
+	if tipo == "aceso" then
+		acendeu(a, b)
+	elseif tipo == "marco" then
+		tocarNotas("vagalume", { 0, 4, 7, 12 }, 0.35)
+		if dentro then
+			avisar(a, "Continue: a coruja está quase ouvindo")
+		end
+	elseif tipo == "vagalume" then
+		tocarNotas("vagalume", { 7, 12, 16, 19 }, 0.45)
+		faisca.Position = a
+		brasas:Emit(if calmo then 8 else 30)
+		local n = Regras.quantos(jogador:GetAttribute("Vagalumes") or 0)
+		avisar("Vaga-lume dourado", if n >= 5 then "Você achou todos os 5!" else n .. " de 5 encontrados")
+	end
+end)
+
+local V = Vector3.new
+local function festa()
+	clima(3)
+	atualizar()
+	atualizarGuias()
+	if not dentro then
+		return
+	end
+	local tempo = vale:GetAttribute("Tempo") or 0
+	local meus = jogador:GetAttribute("NaRodada") or 0
+	fimTempo.Text = Regras.tempo(tempo)
+	fimLinha.Text = if meus == 1 then "Você acendeu 1 lampião" elseif meus > 1 then "Você acendeu " .. meus .. " lampiões" else "O vale acordou enquanto você passeava"
+	local melhor = jogador:GetAttribute("Melhor") or 0
+	fimRecorde.Text = if jogador:GetAttribute("Recorde") then "Seu novo recorde!" elseif melhor > 0 then "Seu melhor tempo: " .. Regras.tempo(melhor) else ""
+	animar(painel, 0.4, { GroupTransparency = 1 })
+	for _, f in faixas do
+		animar(f, 0.8, { Size = UDim2.fromScale(1, 0.11) }, Enum.EasingStyle.Cubic)
+	end
+	task.delay(2, function()
+		tocarNotas("coruja", { -12, -10, -12 }, 0.6)
+	end)
+	task.delay(3.4, soltarLanternas)
+	filmar({
+		{ V(-10, 30, -11), V(-29, 34, -46), V(-19, 33, -19), V(-29, 35, -46), 4.6 },
+		{ V(18, 20, 60), V(-2, 24, -40), V(8, 34, 78), V(0, 26, -40), 1 },
+	})
+	abrir(fim, true)
+	fim.Position = UDim2.fromScale(0.5, 0.68) -- embaixo, para não tapar os olhos da coruja
+	filmar({ { V(8, 34, 78), V(0, 26, -40), V(-10, 40, 88), V(0, 30, -40), 6 } })
+	abrir(fim, false)
+	soltarCamera()
+end
+
+vale:GetAttributeChangedSignal("Acesos"):Connect(function()
+	atualizar(true)
+	clima(0.9)
+	atualizarGuias()
+end)
+vale:GetAttributeChangedSignal("Fase"):Connect(function()
+	local fase = vale:GetAttribute("Fase")
+	if fase == "desperta" then
+		festa()
+	elseif fase == "vento" then
+		if dentro then
+			avisar("O vento voltou", "Os lampiões se apagaram. Uma nova noite começa.")
+		end
+	else
+		atualizar()
+		clima(2.5)
+		atualizarGuias()
+	end
+end)
+jogador:GetAttributeChangedSignal("Vagalumes"):Connect(mostrarDourados)
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(medir)
+
+---------------------------------------------------------------- movimento: lampiões boiando, cachoeiras, lanternas e dourados
 local partes, bases, fases, fios, fiosBase, alturas = {}, {}, {}, {}, {}, {}
 for i, m in vale:WaitForChild("Lampioes"):GetChildren() do
 	if m.Name == "Flutua" then
@@ -1087,38 +2186,81 @@ for _, p in vale:WaitForChild("Cachoeiras"):GetChildren() do
 		table.insert(alturas, 50 - p.Size.Y)
 	end
 end
-
 local novos, novosFios, acumulado = table.create(#partes), table.create(#fios), 0
 RunService.Heartbeat:Connect(function(dt)
 	acumulado += dt
-	if acumulado < 1 / 30 or GuiService.ReducedMotionEnabled then
+	if acumulado < 1 / 30 then
 		return
 	end
 	acumulado = 0
 	local t = os.clock()
+	for i = #sobem, 1, -1 do
+		local l = sobem[i]
+		local idade = t - l.comeco
+		if idade > 17 then
+			l.p:Destroy()
+			table.remove(sobem, i)
+		else
+			l.p.Position = l.base + V(math.sin(t * 0.5 + l.f) * 2.5, idade * l.v, math.cos(t * 0.4 + l.f) * 2)
+			l.p.Transparency = math.clamp((idade - 13) / 4, 0, 1)
+		end
+	end
+	if calmo then
+		return
+	end
+	for i, d in dourados do
+		d.p.Position = d.onde + V(math.sin(t * 1.3 + i) * 0.7, math.sin(t * 2.1 + i) * 0.5, math.cos(t * 1.1 + i) * 0.7)
+	end
 	for i, base in bases do
-		novos[i] = base + Vector3.new(0, math.sin(t * 1.1 + fases[i]) * 0.22, 0)
+		novos[i] = base + V(0, math.sin(t * 1.1 + fases[i]) * 0.22, 0)
 	end
 	for i, base in fiosBase do
-		local h = alturas[i]
-		local y = (base.Y - t * 26 - i * 7) % h + fios[i].Size.Y / 2
+		local y = (base.Y - t * 26 - i * 7) % alturas[i] + fios[i].Size.Y / 2
 		novosFios[i] = CFrame.new(base.X, y, base.Z)
 	end
 	workspace:BulkMoveTo(partes, novos, Enum.BulkMoveMode.FireCFrameChanged)
 	workspace:BulkMoveTo(fios, novosFios, Enum.BulkMoveMode.FireCFrameChanged)
+end)
+
+---------------------------------------------------------------- abertura
+medir()
+clima(0)
+atualizar()
+mostrarDourados()
+atualizarGuias()
+abrir(capa, true)
+capa.Position = UDim2.fromScale(0.5, 0.52)
+task.spawn(filmar, {
+	{ V(-34, 40, 70), V(0, 16, -30), V(-6, 13, 78), V(-6, 16, -40), 9 },
+	{ V(-6, 13, 78), V(-6, 16, -40), V(16, 17, 74), V(-8, 17, -40), 40 },
+})
+local entrada = game:GetService("UserInputService").PreferredInput
+if entrada == Enum.PreferredInput.Gamepad or entrada == Enum.PreferredInput.MicroGamepad then
+	GuiService.SelectedObject = entrar
+end
+entrar.Activated:Once(function()
+	dentro = true
+	GuiService.SelectedObject = nil
+	abrir(capa, false)
+	soltarCamera()
+	tocarNotas("vagalume", { 0, 7, 12 }, 0.35)
+	task.wait(0.8)
+	if vale:GetAttribute("Fase") == "escuro" then
+		avisar("Acorde a coruja", "Chegue perto dos lampiões. Há 5 vaga-lumes dourados escondidos.")
+	end
 end)
 ]]></string>
         </Properties>
       </Item>
     </Item>
   </Item>
-  <Item class="Workspace" referent="9">
+  <Item class="Workspace" referent="11">
     <Properties>
       <string name="Name">Workspace</string>
       <bool name="NeedsPivotMigration">false</bool>
       <bool name="StreamingEnabled">false</bool>
     </Properties>
-    <Item class="Terrain" referent="10">
+    <Item class="Terrain" referent="12">
       <Properties>
         <string name="Name">Terrain</string>
         <bool name="Decoration">true</bool>

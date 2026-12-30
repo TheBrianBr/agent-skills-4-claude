@@ -17,6 +17,8 @@ O Roblox Studio não roda neste ambiente de nuvem: sem ligação com o computado
 
 Antes de usar uma função de que não tem certeza, confira em roblox-dev-skill. Para conectar o Studio ou escolher ferramentas, use ferramentas-roblox. Para sistemas comuns e revisão, use roblox-codigo-atual. Antes de aceitar modelo grátis da loja, siga a auditoria em roblox-da-ideia-ao-lancamento.
 
+Para refazer um jogo existente ou dar acabamento de estúdio, siga remaster-profissional.
+
 ## Antes de entregar
 - Compare o resultado com o pedido, ponto por ponto, e corrija o que faltar.
 - Diga o que foi testado de verdade e o que não foi.

@@ -8,6 +8,7 @@ Abra só o roteiro necessário, em `guias/NOME/GUIA.md`. Em pedido amplo, comece
 | Guia | Para quê |
 |---|---|
 | `roblox-game-development-lifecycle` | mapa do caminho inteiro, da ideia ao pós-lançamento |
+| `rbsmithy` | coleção à parte (RBSmithy Free): receitas de sistemas em `systems/`, revisões em `playbooks/`, modelos em `templates/`; abra o `GUIA.md` dela e só o arquivo citado |
 | `roblox-game-ideas` | criar e dar nota a ideias |
 | `roblox-genre-patterns` | padrões por gênero |
 | `roblox-to-prd` | ideia vira um plano curto |
