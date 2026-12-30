@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}canvas{display:block}</style>
+<script type=importmap>{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type=module>
+import{criarCena,motor}from'./cena.js';
+const m=motor(innerWidth,innerHeight);document.body.append(m.R.domElement);
+window.foto=async(p,c,fov,t=2)=>{const txt=await(await fetch(`m${p}.txt`)).text();const s=criarCena(txt,p,m);m.cam.fov=fov;m.cam.updateProjectionMatrix();m.cam.position.set(...c.slice(0,3));m.cam.lookAt(...c.slice(3));m.quadro(s,p,t);return s.userData.capim||0};
+window.pronto=1</script>

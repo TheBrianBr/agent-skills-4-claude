@@ -7,7 +7,7 @@ ORIGEM = Path(__file__).resolve().parent.parent / "avisos"
 CLAUDE = Path.home() / ".claude"
 PASTA = CLAUDE / "sons-do-estudio"
 AJUSTES = CLAUDE / "settings.json"
-EVENTOS = {"SessionStart": "comecou", "Stop": "terminou", "Notification": "preciso-de-voce", "SubagentStop": "ajudante-terminou"}
+EVENTOS = {"SessionStart": "comecou", "Stop": "terminou", "Notification": "preciso-de-voce", "SubagentStop": "ajudante-terminou", "SessionEnd": "ate-logo"}
 
 
 def comando(nome):
@@ -17,6 +17,10 @@ def comando(nome):
     if platform.system() == "Darwin":
         return f"afplay '{arq}' || true"
     return f"(paplay '{arq}' || pw-play '{arq}' || aplay -q '{arq}' || ffplay -nodisp -autoexit -loglevel quiet '{arq}') >/dev/null 2>&1 || true"
+
+
+def gancho(nome, **extra):
+    return {"type": "command", "command": comando(nome), "async": True, "timeout": 10, **extra}
 
 
 def limpar(hooks):
@@ -44,10 +48,12 @@ def main(acao):
     limpar(hooks)
     if acao == "ligar":
         PASTA.mkdir(parents=True, exist_ok=True)
-        for nome in EVENTOS.values():
+        for nome in [*EVENTOS.values(), "enviado"]:
             shutil.copy2(ORIGEM / f"{nome}.wav", PASTA)
         for evento, nome in EVENTOS.items():
-            hooks.setdefault(evento, []).append({"hooks": [{"type": "command", "command": comando(nome), "async": True, "timeout": 10}]})
+            hooks.setdefault(evento, []).append({"hooks": [gancho(nome)]})
+        # só quando algo é enviado para o GitHub
+        hooks.setdefault("PostToolUse", []).append({"matcher": "Bash", "hooks": [gancho("enviado", **{"if": "Bash(git push *)"})]})
     if not hooks:
         del ajustes["hooks"]
     AJUSTES.write_text(json.dumps(ajustes, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

@@ -19,6 +19,8 @@ Para animação em pixel art, leia `guias/animacao-pixel/GUIA.md`.
 Para animação 3D por código, leia `guias/animacao-3d/GUIA.md`.
 Para natureza em estilo anime e raios em jogos, leia `guias/natureza-e-raios/GUIA.md`.
 
+Para deixar um mapa bonito em 6 passos, leia `guias/mapa-em-6-passos/GUIA.md`.
+
 Para efeitos sonoros e músicas livres para monetizar, leia `guias/sons-do-estudio/GUIA.md`.
 
 Para salas, luz, som, inimigos e narrativa no Roblox, leia `guias/oficios-claudeblox/GUIA.md`.

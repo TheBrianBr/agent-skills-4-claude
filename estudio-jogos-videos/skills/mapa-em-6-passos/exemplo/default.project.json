@@ -1,0 +1,11 @@
+{
+  "name": "VALE-DOS-LAMPIOES",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": { "$properties": { "StreamingEnabled": false }, "Terrain": { "$className": "Terrain", "$properties": { "Decoration": true } } },
+    "Lighting": { "$properties": { "LightingStyle": "Realistic", "GlobalShadows": true, "ClockTime": 17.75, "EnvironmentDiffuseScale": 1, "EnvironmentSpecularScale": 1, "ShadowSoftness": 0.3 } },
+    "ReplicatedStorage": { "KitVisual": { "$path": "../../natureza-e-raios/KitVisual.luau" }, "Vale": { "$path": "Vale.luau" } },
+    "ServerScriptService": { "Montar": { "$path": "Montar.server.luau" } },
+    "StarterPlayer": { "StarterPlayerScripts": { "Vida": { "$path": "Vida.client.luau" } } }
+  }
+}

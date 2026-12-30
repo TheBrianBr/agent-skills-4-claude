@@ -1,5 +1,5 @@
 """Gera todos os sons do estúdio por síntese. Nada foi gravado ou copiado.
-Uso: python3 gerar.py [efeitos|musicas|avisos]   (precisa de numpy e ffmpeg)"""
+Uso: python3 gerar.py [efeitos|musicas|avisos|memes]   (precisa de numpy e ffmpeg)"""
 import subprocess, sys, wave
 from pathlib import Path
 import numpy as np
@@ -129,10 +129,52 @@ def avisos():
         "comecou": juntar(*arpejo([64, 69, 71, 76], 0.11, 0.9, queda=4)),
         "terminou": juntar(*arpejo([72, 76, 79, 84], 0.09, 1.0, queda=4)),
         "preciso-de-voce": juntar(*[(t, 0.5, tom(hz(n), 0.5, "sino", 6)) for t, n in [(0, 81), (0.14, 76), (0.42, 81), (0.56, 76)]]),
+        "enviado": juntar((0, 0.25, ruido(0.45, 4, 900, 5000, 0.2)), *[(0.12 + i * 0.07, 0.45, tom(hz(n), 0.8, "sino", 5)) for i, n in enumerate([67, 74, 79, 86])]),
+        "ate-logo": juntar(*arpejo([76, 72, 67], 0.14, 0.9, queda=4)),
         "ajudante-terminou": juntar(*arpejo([79, 84], 0.09, 0.5, queda=7)),
     }
     for nome, x in A.items():
         salvar("avisos", nome, sala(x, 0.5, 0.16), 0.55, wav=True)
+
+
+def deslizar(notas, forma, vibra=0.0, queda=0.6):
+    """notas: (hz inicial, hz final, duração), uma depois da outra"""
+    t, partes = 0, []
+    for f, g, d in notas:
+        partes.append((t, 0.5, tom(f, d, forma, queda, 0.03, fim=g, vibra=vibra)))
+        t += d * 0.96
+    return juntar(*partes)
+
+
+def palmas(n, d):
+    return juntar(*[(float(rng.uniform(0, d)), float(rng.uniform(0.1, 0.35)), ruido(0.05, 70, 700, float(rng.uniform(2500, 5500)))) for _ in range(n)])
+
+
+def memes():
+    """Reações para cortes de vídeo. Melodias próprias: nada imita uma gravação conhecida."""
+    prato = lambda d, q: ruido(d, q, 3500, 11000)
+    caixa = juntar((0, 0.7, ruido(0.16, 24, 900, 7000)), (0, 0.6, tom(210, 0.12, "seno", 26, fim=150)))
+    trombone = lambda f, g, d, v=0.0: deslizar([(f, g, d)], "serra", v, 0.7)
+    M = {
+        "impacto-grave": sala(juntar((0, 1, tom(92, 1.5, "seno", 2.6, fim=34)), (0, 0.45, tom(184, 0.5, "triangulo", 8, fim=60)), (0, 0.35, ruido(0.09, 45, 100, 1800))), 1.6, 0.35),
+        "trombone-triste": sala(juntar((0, 0.5, trombone(294, 288, 0.38)), (0.42, 0.5, trombone(277, 271, 0.38)), (0.84, 0.5, trombone(262, 256, 0.38)), (1.26, 0.6, trombone(247, 208, 1.25, 0.022))), 0.5, 0.15),
+        "corneta": sala(juntar(*[(t, 0.33, tom(f, d, "serra", 0.8, 0.012, fim=f * 0.97)) for t, d in [(0, 0.13), (0.17, 0.13), (0.34, 0.13), (0.52, 0.85)] for f in (466, 587, 698)]), 0.4, 0.15),
+        "bateria-de-piada": sala(juntar((0, 0.8, caixa), (0.17, 0.9, tom(120, 0.3, "seno", 12, fim=62)), (0.44, 0.6, prato(1.1, 4)), (0.44, 0.7, tom(75, 0.25, "seno", 14, fim=45))), 0.4, 0.15),
+        "grilos": sala(juntar(*[(b + i * 0.045, 0.4, tom(4300 + 90 * (i % 2), 0.034, "seno", 8, 0.008)) for b in (0, 0.62, 1.24, 1.86) for i in range(5)]), 0.8, 0.12),
+        "disco-riscado": sala(juntar((0, 0.8, ruido(0.16, 5, 900, 4200, 0.02) * np.sin(2 * np.pi * 260 * tempo(0.16))), (0.15, 1, ruido(0.42, 5, 500, 3800, 0.03)), (0.15, 0.4, tom(1500, 0.4, "serra", 6, fim=180))), 0.3, 0.1),
+        "suspense": sala(juntar(*[(t, 0.42, tom(hz(n), d, "serra", 1.6, 0.02)) for t, d, ac in [(0, 0.45, (43, 50, 55, 58)), (0.5, 0.45, (43, 50, 55, 58)), (1.0, 1.9, (39, 46, 51, 57))] for n in ac], *[(t, 0.7, tom(62, 0.6, "seno", 5, fim=40)) for t in (0, 0.5, 1.0)]), 1.2, 0.3),
+        "subida-de-tensao": sala(juntar((0, 0.5, ruido(2.2, 0.01, 900, 7000, 2.0)), (0, 0.3, tom(140, 2.2, "serra", 0.01, 1.8, fim=1120)), (0, 0.2, tom(210, 2.2, "serra", 0.01, 1.8, fim=1690))), 0.4, 0.12),
+        "mola": sala(juntar((0, 0.8, tom(170, 0.75, "triangulo", 4.5, fim=330, vibra=0.22))), 0.3, 0.1),
+        "estalo": sala(juntar((0, 0.9, tom(420, 0.07, "seno", 26, 0.002, fim=1250))), 0.2, 0.06),
+        "certo": sala(juntar((0, 0.5, tom(hz(88), 0.35, "sino", 6)), (0.11, 0.55, tom(hz(93), 0.8, "sino", 5))), 0.4, 0.12),
+        "errado": sala(juntar(*[(t, 0.4, tom(f, 0.3, "serra", 0.8, 0.01)) for t in (0, 0.36) for f in (110, 117)]), 0.2, 0.08),
+        "violino-triste": sala(deslizar([(hz(76), hz(76), 0.75), (hz(76), hz(74), 0.4), (hz(72), hz(72), 0.75), (hz(71), hz(71), 0.4), (hz(69), hz(69), 1.5)], "serra", 0.009, 0.5), 1.4, 0.4),
+        "plateia-palmas": sala(palmas(420, 2.4), 0.7, 0.25),
+        "coral-uau": sala(juntar(*[(0.02 * i, 0.3, tom(hz(n), 2.0, "triangulo", 0.9, 0.18, vibra=0.006)) for i, n in enumerate([60, 64, 67, 72, 76, 79])], (0.1, 0.08, ruido(1.6, 1.5, 3000, 9000, 0.3))), 1.6, 0.45),
+        "camera-lenta": sala(juntar((0, 0.8, tom(420, 1.5, "serra", 1.2, 0.02, fim=48)), (0, 0.3, ruido(1.4, 2, 100, 900, 0.1))), 0.8, 0.25),
+    }
+    for nome, est in M.items():
+        salvar("memes", nome, est)
 
 
 # nome: (bpm, acordes por compasso, escala da melodia, timbres, balanço)
@@ -188,5 +230,5 @@ def musicas():
         salvar("musicas", nome, sala(o, 0.9 if calmo else 0.5, 0.3 if calmo else 0.15, volta=True), 0.7)
 
 
-for parte in sys.argv[1:] or ["efeitos", "avisos", "musicas"]:
-    {"efeitos": efeitos, "avisos": avisos, "musicas": musicas}[parte]()
+for parte in sys.argv[1:] or ["efeitos", "avisos", "musicas", "memes"]:
+    {"efeitos": efeitos, "avisos": avisos, "musicas": musicas, "memes": memes}[parte]()

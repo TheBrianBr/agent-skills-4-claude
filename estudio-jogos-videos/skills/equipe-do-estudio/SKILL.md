@@ -27,6 +27,7 @@ Para uma primeira versão rápida, comece pela skill `modelos-prontos` e persona
 | Escolher a ideia com dados | roblox-game-ideas, roblox-market-research, game-feasibility |
 | Construir inteiro no computador, com Studio MCP | create-roblox-game, roblox-build-orchestrator |
 | Mapa, modelo, textura, efeito, som, animação, cena | roblox-map, roblox-3d-model ou blender-creature, roblox-texture-gen, roblox-vfx, roblox-sfx, roblox-animation, roblox-cutscene |
+| Deixar o mapa bonito, passo a passo | mapa-em-6-passos |
 | Interface | roblox-ui (feita à mão) ou sypho-roblox-ui (gerada de um arquivo JSON) |
 | Sala, luz, inimigo, terror | oficios-claudeblox |
 | Ver jogos reais antes de desenhar | biblioteca-roblox |
