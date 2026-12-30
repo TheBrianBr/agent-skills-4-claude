@@ -28,7 +28,7 @@ Peça em português, por exemplo:
 - **Jogos:** seleção do projeto awesome-gamedev-agent-skills (em inglês, sem alterações).
 - **Vídeos:** roteiro-video, animacao-pixel, animacao-3d, empresa-de-ias, editar-video-ffmpeg, legendas-video, video-remotion, trailer-de-jogo, natureza-e-raios, sons-do-estudio, mapa-em-6-passos e renda-roblox-youtube, escritas para este pacote.
 
-- **Vídeo curto e canal:** edicao-viral, filme-no-tempo, estilos-de-edit, ganchos-virais, um-video-por-dia, humanizer e marketing.
+- **Vídeo curto e canal:** assistir-video, edicao-viral, filme-no-tempo, estilos-de-edit, ganchos-virais, um-video-por-dia, humanizer e marketing.
 - **Acabamento de estúdio:** remaster-profissional, escrita para este pacote.
 - **Ferramentas:** find-skills, playwright-cli e oficina-ecc.
 - **Modelos prontos:** `modelos-prontos` traz um obby de Roblox, um jogo de navegador e um gerador de Shorts.
@@ -56,6 +56,7 @@ oficios-claudeblox: https://github.com/Claudeblox/claudeblox (MIT, commit 8c40e4
 
 Vídeo, texto e ferramentas, todos MIT salvo indicação, com ajustes e textos em português:
 - edicao-viral: https://github.com/BusyBee3333/viral-video-edit-skills (commit c397ea8); `corte_fala.py` e `nota_do_short.py` são próprios.
+- assistir-video: scripts de https://github.com/bradautomates/claude-video, pela cópia https://github.com/Aiworksolutions/claude-video-skill (commit 755c157); `painel.py`, `ver_som.py` e `tiktok.py` são próprios.
 - filme-no-tempo: https://github.com/alirezarezvani/claude-skills, pasta `video` (commit 40b19f3).
 - ganchos-virais: https://github.com/ootto-ai/claude-virality-skill (commit 542ed54).
 - humanizer: https://github.com/blader/humanizer (commit 897c4c2).

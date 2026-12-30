@@ -2,6 +2,6 @@
   "name": "estudio-thebrianbr",
   "owner": { "name": "TheBrianBr" },
   "plugins": [
-    { "name": "estudio-jogos-videos", "source": "./estudio-jogos-videos", "description": "31 agentes e 106 skills para criar jogos (Roblox, web, Godot, Unity) e vídeos (YouTube, Shorts, pixel art e 3D)." }
+    { "name": "estudio-jogos-videos", "source": "./estudio-jogos-videos", "description": "31 agentes e 107 skills para criar jogos (Roblox, web, Godot, Unity) e vídeos (YouTube, Shorts, pixel art e 3D)." }
   ]
 }

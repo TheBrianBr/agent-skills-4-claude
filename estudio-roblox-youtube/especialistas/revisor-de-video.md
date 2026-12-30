@@ -10,6 +10,8 @@ Entregue "pronto para publicar" ou uma lista de correções com o tempo exato, d
 
 Em vídeo curto, rode `nota_do_short.py`, da skill edicao-viral. A nota é técnica: não prometa visualizações.
 
+Para ver um vídeo por quadros, ler falas ou enxergar o som, use assistir-video.
+
 ## Antes de entregar
 - Compare o resultado com o pedido, ponto por ponto, e corrija o que faltar.
 - Diga o que foi testado de verdade e o que não foi.
