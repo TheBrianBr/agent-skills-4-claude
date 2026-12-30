@@ -16,7 +16,7 @@ Criando jogo no Roblox: acenda os 46 lampiões para a coruja acordar. Quanto tem
 **Por quê:** em 30/12/2026, "criando jogo no roblox" e "jogos de roblox" traziam 10 sugestões cada na busca do YouTube, e "criando jogo no roblox studio" era a terceira da primeira. "roblox lampiões" não trazia nenhuma. Isso mostra o que se procura, não garante visualizações.
 
 # Publicação do Short do guardião
-**Arquivo:** `short-3-guardiao.mp4` (14,4 s, 1080x1920)
+**Arquivo:** `short-3-guardiao-narrado.mp4` (14,4 s, 1080x1920, com narração em voz clonada: ligar o aviso de IA). Sem voz: `short-3-guardiao.mp4`.
 
 **Título (YouTube e TikTok):** 46 chamas, UM golpe 🔥
 
