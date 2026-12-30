@@ -60,3 +60,8 @@
 - No vídeo: quantos continuam depois de 3 segundos.
 
 Passes pagos só depois que as pessoas estiverem voltando. Primeira ideia: um rastro colorido, só visual.
+
+## Short 2: "5 jeitos de cair" (`short-2.mp4`)
+**Título:** 5 jeitos de CAIR no meu obby 😂
+
+**Descrição:** Qual foi o seu? Conta nos comentários! Prévia em 3D do meu Obby dos 4 Mundos. #shorts #roblox #obby
