@@ -27,6 +27,8 @@ Se a pessoa pedir "aquela edit" ou mandar um estilo para registrar, leia `guias/
 
 Para gancho, rotina diária, texto natural e divulgação, leia `guias/ganchos-virais/GUIA.md`, `guias/um-video-por-dia/GUIA.md` ou `guias/humanizer/GUIA.md`.
 
+Para sistemas de jogo e revisão de código atual, leia `guias/roblox-codigo-atual/GUIA.md`.
+
 Para conectar o Claude ao Roblox Studio e saber o que instalar, leia `guias/ferramentas-roblox/GUIA.md`.
 
 Para efeitos sonoros e músicas livres para monetizar, leia `guias/sons-do-estudio/GUIA.md`.

@@ -26,6 +26,8 @@ Para uma primeira versão rápida, comece pela skill `modelos-prontos` e persona
 |---|---|
 | Conectar o Claude ao Studio e instalar o necessário | ferramentas-roblox |
 | Conferir uma função atual do Roblox | roblox-dev-skill |
+| Sistema pronto (moeda, loja, rodada, pet, inimigo) ou revisar código | roblox-codigo-atual |
+| Saber o próximo passo, economia, regras, lançamento, modelo grátis seguro | roblox-da-ideia-ao-lancamento |
 | Escolher a ideia com dados | roblox-game-ideas, roblox-market-research, game-feasibility |
 | Construir inteiro no computador, com Studio MCP | create-roblox-game, roblox-build-orchestrator |
 | Mapa, modelo, textura, efeito, som, animação, cena | roblox-map, roblox-3d-model ou blender-creature, roblox-texture-gen, roblox-vfx, roblox-sfx, roblox-animation, roblox-cutscene |

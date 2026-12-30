@@ -33,7 +33,7 @@ Peça em português, por exemplo:
 - **Modelos prontos:** `modelos-prontos` traz um obby de Roblox, um jogo de navegador e um gerador de Shorts.
 
 - **Roblox, da ideia ao lançamento (SyphoDev):** create-roblox-game, roblox-game-ideas, game-feasibility, roblox-market-research, roblox-build-orchestrator, roblox-code, sypho-roblox-ui, roblox-map, roblox-3d-model, roblox-texture-gen, roblox-vfx, roblox-sfx, roblox-animation, roblox-cutscene, roblox-liveops, roblox-game-health, obsidian-brain e roblox-skills-setup.
-- **Ferramentas de Roblox:** ferramentas-roblox (lista e conexão com o Studio) e roblox-dev-skill.
+- **Ferramentas de Roblox:** ferramentas-roblox (lista e conexão com o Studio), roblox-dev-skill, roblox-codigo-atual (23 guias) e roblox-da-ideia-ao-lancamento (36 roteiros).
 - **Criaturas 3D no Blender (UIverse):** blender-creature.
 - **Ofícios (Claudeblox):** oficios-claudeblox, com 15 guias.
 - **Biblioteca:** biblioteca-roblox baixa um guia por gênero e artes de jogos reais, direto da fonte.
@@ -60,6 +60,8 @@ Vídeo, texto e ferramentas, todos MIT salvo indicação, com ajustes e textos e
 - marketing: https://github.com/coreyhaines31/marketingskills (commit 47035bb).
 - oficina-ecc: https://github.com/affaan-m/everything-claude-code (commit b5aa19e).
 - playwright-cli: https://github.com/microsoft/playwright-cli (Apache-2.0, commit 030f1f2).
+- roblox-codigo-atual: https://github.com/EL4CTEO/roblox-skills (commit 1cf65e4).
+- roblox-da-ideia-ao-lancamento: https://github.com/AshExplained/roblox-skills (commit a3a7b94).
 - roblox-dev-skill: https://github.com/MSayib/roblox-dev-skill (commit 46cc55d).
 - find-skills: https://github.com/vercel-labs/skills (commit d39719a).
 
