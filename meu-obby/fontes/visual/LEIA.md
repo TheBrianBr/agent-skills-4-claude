@@ -4,3 +4,5 @@ Precisa de Node.js com `three` (link `three` nesta pasta) e `playwright`. `depoi
 2. `node c.cjs` cria `capa.png`, `icone.png` e `hud.png`
 
 A luz e o céu daqui imitam o jogo; não são capturas do Roblox.
+
+Miniaturas extras: `node t.cjs 1920 1080` (`t_d.png` virou `miniatura-2.png` e `t_a.png`, `miniatura-3.png`). O script também pede `antes.txt`; use uma cópia de `depois.txt`.

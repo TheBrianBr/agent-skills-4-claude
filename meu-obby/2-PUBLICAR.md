@@ -31,7 +31,7 @@
 
 **Público:** no começo, o jogo aparece só para maiores de 16 com idade verificada. Para 5 a 15 anos: conta verificada, verificação em 2 etapas, questionário completo, 2 meses de Roblox Plus/Premium ou taxa reembolsável de 1.000 Robux, e 100 jogadas de pessoas engajadas em 60 dias. Acompanhe em Creator Hub > Publish Settings > Manage Audience.
 
-**Em inglês:** nome e descrição estão em `vitrine.json`. Envie `capa.png` como miniatura: sem miniatura própria, o jogo não entra nas recomendações.
+**Em inglês:** nome e descrição estão em `vitrine.json`. Envie `capa.png`, `miniatura-2.png` e `miniatura-3.png` como miniaturas: sem miniatura própria, o jogo não entra nas recomendações.
 
 **Amigos:** `Convite.client.luau` já vem no `MEU-OBBY.rbxlx` e mostra o botão "Chamar amigos" depois de 25 segundos.
 

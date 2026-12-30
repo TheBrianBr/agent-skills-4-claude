@@ -4,7 +4,7 @@
   "nome_ingles": "4 Worlds Obby",
   "descricao_ingles": "Beat 21 stages: School, Candy, Volcano, Space and a final stage on slippery ice!\n\nEach world is longer than the last.\nFind the 4 hidden stars.\nYour progress is saved.\nPlay with friends on phone, tablet or computer.",
   "icone": "icone.png",
-  "miniaturas": ["capa.png"],
+  "miniaturas": ["capa.png", "miniatura-2.png", "miniatura-3.png"],
   "classificacao": "",
   "traduzido": true
 }
