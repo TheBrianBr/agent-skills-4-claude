@@ -12,7 +12,7 @@ Faça no computador, na ordem. Deu erro? Mande o print para o Claude.
 1. **File > Publish to Roblox**. Copie nome e descrição de `vitrine.json`.
 2. Envie `icone.png`, `miniatura-1.png` e `miniatura-2.png`. São prévias em 3D: se o jogo ficar diferente no Studio, use capturas de lá.
 3. Responda ao questionário com a verdade. O jogo não tem violência, sangue, compras, sorteio nem chat próprio.
-4. Ligue **Enable Studio Access to API Services** em Security e veja se o recorde continua salvo.
+4. Entre pelo app do Roblox, jogue, saia e volte: o recorde deve continuar salvo. Não ligue *Enable Studio Access to API Services* no jogo público; use isso só numa cópia de teste.
 5. Copie o link do jogo e mande para o Claude colocar no Short.
 
 No começo, só maiores de 16 anos com idade verificada entram. O caminho para todas as idades está na skill `roblox-entregar-ao-publico`.
