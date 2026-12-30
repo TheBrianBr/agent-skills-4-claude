@@ -74,7 +74,7 @@ Quick reference for hashtag limits, character counts, and visible text threshold
 
 | Element | Limit |
 |---------|-------|
-| Max hashtags | 15 (exceeding this causes YouTube to ignore ALL hashtags) |
+| Max hashtags | 60 (above this YouTube ignores ALL hashtags, per YouTube Help, checked 2026-12-30) |
 | Recommended hashtags | 3 – 5 |
 | Max title chars | 100 (visible before truncation: ~70) |
 | Max description chars | 5,000 |

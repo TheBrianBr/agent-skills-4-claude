@@ -8,7 +8,7 @@ O vento apagou o vale e a coruja dormiu. Acenda os 46 lampiões para ela acordar
 - **Salva:** lampiões, despertares, melhor tempo e vaga-lumes. Precisa publicar o jogo e ligar Game Settings > Security > Enable Studio Access to API Services para testar no Studio.
 - **Sons próprios:** envie os arquivos de `sons/` ao Roblox e coloque os números em ReplicatedStorage > Config. Sem isso, o jogo usa um som que já vem no Roblox e fica sem música.
 
-`previa*.jpg`, `antes-e-depois.jpg` e `short.mp4` são prévias em 3D, não gravações do Roblox. O Short mostra a versão antiga.
+`previa*.jpg`, `antes-e-depois.jpg`, `short.mp4` e `short-2.mp4` são prévias em 3D, não gravações do Roblox. `short-2.mp4` é o atual, com textos em `PUBLICACAO.md`; `short.mp4` mostra a versão antiga.
 **Ainda não foi testado dentro do Roblox Studio nem em celular.** Os testes daqui rodam em um Roblox simulado.
 
 ## Para mexer

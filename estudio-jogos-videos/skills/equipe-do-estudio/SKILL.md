@@ -15,7 +15,7 @@ Use o menor número de agentes que resolva o pedido. Uma tarefa simples dispensa
 ## Ordem
 - **Jogo Roblox:** designer-de-jogos → desenvolvedor-roblox → artista-de-jogos → teste no Studio → correções. O testador-de-jogos não consegue jogar no Studio pela nuvem.
 - **Outro jogo:** designer-de-jogos → programador-de-jogos → testador-de-jogos → artista-de-jogos → testador-de-jogos → publicador-de-jogos.
-- **Vídeo:** roteirista-de-video → animador-de-video ou editor-de-video → revisor-de-video → criador-de-miniaturas e especialista-em-youtube.
+- **Vídeo:** roteirista-de-video → animador-de-video ou editor-de-video → revisor-de-video → criador-de-miniaturas, pesquisador-de-hashtags e especialista-em-youtube.
 
 Passe a cada agente os arquivos, o objetivo e as decisões já tomadas: ele não vê a conversa. Tarefas em paralelo não devem mexer nos mesmos arquivos.
 
@@ -46,6 +46,7 @@ Para uma primeira versão rápida, comece pela skill `modelos-prontos` e persona
 | Corte na batida, efeitos, corte de silêncio, nota técnica | edicao-viral |
 | Roteiro que cabe no tempo, prévia e final conferido | filme-no-tempo |
 | Assistir um vídeo ou link, ler as falas, ver o som | assistir-video |
+| Hashtags, palavras de busca, "# para viralizar" | hashtags-que-ajudam (agente pesquisador-de-hashtags) |
 | "Quero aquela edit": estilos registrados | estilos-de-edit |
 | 3D mais realista, um termo por vez | animacao-3d (`termos-3d.md`) |
 | Texto sem cara de robô | humanizer |

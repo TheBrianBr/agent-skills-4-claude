@@ -1,6 +1,6 @@
 ---
 name: estudio-roblox-youtube
-description: Equipe de 20 especialistas para criar jogos (Roblox, web, Godot, Unity) e vídeos (YouTube, Shorts). Use em pedidos de jogo, script, roteiro, edição, miniatura, canal ou renda.
+description: Equipe de 21 especialistas para criar jogos (Roblox, web, Godot, Unity) e vídeos (YouTube, Shorts). Use em pedidos de jogo, script, roteiro, edição, miniatura, canal ou renda.
 ---
 # Estúdio Roblox e YouTube
 
@@ -28,6 +28,8 @@ Para edit na batida, corte de silêncio e nota técnica do Short, leia `guias/ed
 Se a pessoa pedir "aquela edit" ou mandar um estilo para registrar, leia `guias/estilos-de-edit/GUIA.md`.
 
 Para conferir se o roteiro cabe no tempo e montar a prévia, leia `guias/filme-no-tempo/GUIA.md`.
+
+Para escolher hashtags e palavras de busca, leia `guias/hashtags-que-ajudam/GUIA.md`.
 
 Para assistir um vídeo ou link, leia `guias/assistir-video/GUIA.md`.
 
@@ -57,6 +59,7 @@ Para criar um jogo com vários agentes e juízes e transformar isso em vídeos, 
 | `editor-de-video` | Edita arquivos de vídeo e áudio com FFmpeg, incluindo cortar, juntar, converter para vertical, legendar, colocar música, ajustar volume e comprimir |
 | `escritor-de-historias` | Cria história, personagens, diálogos, missões e textos de um jogo, incluindo escolhas e finais diferentes |
 | `especialista-em-youtube` | Escreve títulos, descrições, capítulos, tags e legendas de postagem para YouTube, Shorts, Reels e TikTok, e sugere ideias e calendário de vídeos |
+| `pesquisador-de-hashtags` | Pesquisa o que as pessoas procuram e escolhe hashtags, título e legenda para YouTube, TikTok e Reels |
 | `estrategista-de-renda` | Monta e acompanha um plano para ganhar dinheiro com jogos no Roblox e vídeos no YouTube, analisa os números e diz o que fazer a seguir |
 | `otimizador-de-jogos` | Descobre por que um jogo está lento, travando, pesado ou demorando a carregar e corrige a causa com medições antes e depois |
 | `programador-de-jogos` | Programa jogos e mecânicas em navegador (Canvas, Phaser, three.js, PixiJS), Godot, Unity e Roblox, e corrige bugs de jogabilidade |
