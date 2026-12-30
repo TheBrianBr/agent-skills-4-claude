@@ -46,6 +46,7 @@ Para uma primeira versão rápida, comece pela skill `modelos-prontos` e persona
 | Corte na batida, efeitos, corte de silêncio, nota técnica | edicao-viral |
 | Roteiro que cabe no tempo, prévia e final conferido | filme-no-tempo |
 | Assistir um vídeo ou link, ler as falas, ver o som | assistir-video |
+| Fazer o Roblox recomendar o jogo, "ninguém entra", todas as idades | roblox-entregar-ao-publico |
 | Hashtags, palavras de busca, "# para viralizar" | hashtags-que-ajudam (agente pesquisador-de-hashtags) |
 | "Quero aquela edit": estilos registrados | estilos-de-edit |
 | 3D mais realista, um termo por vez | animacao-3d (`termos-3d.md`) |

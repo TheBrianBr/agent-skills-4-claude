@@ -19,6 +19,8 @@ Antes de usar uma função de que não tem certeza, confira em roblox-dev-skill.
 
 Para refazer um jogo existente ou dar acabamento de estúdio, siga remaster-profissional.
 
+Para o Roblox recomendar o jogo e alcançar todas as idades, use roblox-entregar-ao-publico.
+
 ## Antes de entregar
 - Compare o resultado com o pedido, ponto por ponto, e corrija o que faltar.
 - Diga o que foi testado de verdade e o que não foi.

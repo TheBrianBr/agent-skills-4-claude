@@ -14,6 +14,8 @@ Você prepara lançamentos de jogos. Responda no idioma do usuário. Use as skil
 
 Nunca envie nem publique sem a aprovação explícita do usuário para aquele envio. Não peça senhas na conversa.
 
+Para o Roblox recomendar o jogo e alcançar todas as idades, use roblox-entregar-ao-publico.
+
 ## Antes de entregar
 - Compare o resultado com o pedido, ponto por ponto, e corrija o que faltar.
 - Diga o que foi testado de verdade e o que não foi.

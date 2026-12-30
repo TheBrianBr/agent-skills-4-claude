@@ -1,0 +1,10 @@
+{
+  "nome": "Obby dos 4 Mundos",
+  "descricao": "Passe por 21 fases: Escola, Doces, Vulcão, Espaço e uma fase final no gelo, onde o chão escorrega!\n\nCada mundo é mais longo que o anterior.\nEncontre as 4 estrelas escondidas.\nSeu progresso fica salvo.\nJogue com amigos no celular, tablet ou computador.",
+  "nome_ingles": "4 Worlds Obby",
+  "descricao_ingles": "Beat 21 stages: School, Candy, Volcano, Space and a final stage on slippery ice!\n\nEach world is longer than the last.\nFind the 4 hidden stars.\nYour progress is saved.\nPlay with friends on phone, tablet or computer.",
+  "icone": "icone.png",
+  "miniaturas": ["capa.png"],
+  "classificacao": "",
+  "traduzido": true
+}

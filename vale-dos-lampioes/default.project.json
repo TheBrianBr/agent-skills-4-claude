@@ -46,6 +46,9 @@
       "StarterPlayerScripts": {
         "Cliente": {
           "$path": "Cliente.client.luau"
+        },
+        "Convite": {
+          "$path": "Convite.client.luau"
         }
       }
     }

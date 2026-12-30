@@ -29,6 +29,8 @@ Se a pessoa pedir "aquela edit" ou mandar um estilo para registrar, leia `guias/
 
 Para conferir se o roteiro cabe no tempo e montar a prévia, leia `guias/filme-no-tempo/GUIA.md`.
 
+Para o Roblox recomendar o jogo ao público, leia `guias/roblox-entregar-ao-publico/GUIA.md`.
+
 Para escolher hashtags e palavras de busca, leia `guias/hashtags-que-ajudam/GUIA.md`.
 
 Para assistir um vídeo ou link, leia `guias/assistir-video/GUIA.md`.

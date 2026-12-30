@@ -28,7 +28,7 @@ Peça em português, por exemplo:
 - **Jogos:** seleção do projeto awesome-gamedev-agent-skills (em inglês, sem alterações).
 - **Vídeos:** roteiro-video, animacao-pixel, animacao-3d, empresa-de-ias, editar-video-ffmpeg, legendas-video, video-remotion, trailer-de-jogo, natureza-e-raios, sons-do-estudio, mapa-em-6-passos e renda-roblox-youtube, escritas para este pacote.
 
-- **Vídeo curto e canal:** assistir-video, edicao-viral, hashtags-que-ajudam, filme-no-tempo, estilos-de-edit, ganchos-virais, um-video-por-dia, humanizer e marketing.
+- **Vídeo curto e canal:** assistir-video, edicao-viral, hashtags-que-ajudam, roblox-entregar-ao-publico, filme-no-tempo, estilos-de-edit, ganchos-virais, um-video-por-dia, humanizer e marketing.
 - **Acabamento de estúdio:** remaster-profissional, escrita para este pacote.
 - **Ferramentas:** find-skills, playwright-cli e oficina-ecc.
 - **Modelos prontos:** `modelos-prontos` traz um obby de Roblox, um jogo de navegador e um gerador de Shorts.
