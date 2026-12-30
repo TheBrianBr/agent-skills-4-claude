@@ -8,8 +8,9 @@
    - Para testar só o gelo: no **Play**, abra Explorer > Workspace > Obby, veja a posição do `Checkpoint21` e mova seu personagem para lá. O progresso não conta assim, mas dá para sentir o chão.
    - Escorregou demais ou de menos? No script `Obby`, mude o `0.02` da linha `local LISO`. Número maior escorrega menos.
 3. Teste no celular: aba **Test** > **Device**. Se ficar lento, em Lighting troque `LightingStyle` para `Soft`.
-4. *File > Publish to Roblox*. Se o jogo já existe, use *Publish to Roblox As* e escolha o jogo, para não criar outro.
-5. Depois de publicar, ative *Game Settings > Security > Enable Studio Access to API Services* e confira se a fase continua salva ao sair e voltar.
+4. *File > Publish*: preencha nome, descrição e imagens e clique em **Save**. Assim o jogo fica salvo, mas só você entra. Se o jogo já existe, use *Publish As* e escolha o jogo, para não criar outro.
+5. *File > Publish* de novo > **Continue** > responda **No** à pergunta sobre conteúdo restrito > **Publish**. Agora ele abre para maiores de 16. A conta precisa ter 2 dias ou mais e a idade verificada.
+6. Entre pelo app do Roblox, passe algumas fases, saia e volte: a fase deve continuar salva. Não ligue *Enable Studio Access to API Services* no jogo público; o Roblox recomenda isso só numa cópia de teste.
 
 **Prefere colar?** `1-COLE-NO-ROBLOX.txt` vai em ServerScriptService > Script e já funciona sozinho. Para ter um céu por mundo, cole também `Visual.client.luau` em StarterPlayer > StarterPlayerScripts > **LocalScript**.
 
