@@ -57,3 +57,16 @@ do local n=0 for _,e in LUZ.filhos do if e.ClassName=="BloomEffect" then n+=1 en
  ok(t.Aviso.Text=="Fase 2" and t.Aviso.TextTransparency==0 and TOQUES==antes+1,"checkpoint avisa com texto e som") avancar(1) toca(v,3) avancar(1) ok(t.Aviso.TextTransparency==0,"aviso novo nao e apagado pelo antigo") avancar(1) ok(t.Aviso.TextTransparency==1,"aviso some")
  for _,p in mapa.filhos do local e=p:FindFirstChild("Particulas") if e and e.Enabled==true then error("confete ficou ligado") end end print("ok  confete desliga sozinho")
  estrela(1).Touched:Fire(v.Character.HumanoidRootPart) ok(workspace:FindFirstChild("EfeitoRaio")~=nil,"estrela solta raios") ok(hud(v)=="Escola | Fase 3 de 21 | ★☆☆☆" and t.Aviso.Text=="Estrela encontrada!","estrela aparece na tela") for i=4,6 do toca(v,i) end ok(v:GetAttribute("Tema")==2 and t.Aviso.Text=="Doces!","anuncia o mundo novo") sair(v) end
+-- sons
+do local s=entrar(55) avancar(2) local tela=s.PlayerGui.ObbyTela toca(s,2) avancar(2)
+ local function notas(f) local a=TOQUES f() avancar(1) return TOQUES-a end
+ if COM_SONS then
+  ok(tela.Musica.SoundId=="rbxassetid://11" and tela.Musica.Looped==true,"musica da Escola em laco")
+  ok(notas(function() toca(s,3) end)==1 and ULTIMO.SoundId=="rbxassetid://1","som proprio da fase")
+  for i=4,6 do toca(s,i) avancar(1) end ok(tela.Musica.SoundId=="rbxassetid://12" and tela.Som_mundo.SoundId=="rbxassetid://2","musica e som mudam no mundo novo")
+  ok(notas(function() s.Character.Humanoid.Died:Fire() end)==1 and ULTIMO.SoundId=="rbxassetid://5","som proprio ao cair")
+ else
+  ok(tela.Musica.SoundId=="","sem numero de musica, fica sem musica")
+  ok(notas(function() estrela(1).Touched:Fire(s.Character.HumanoidRootPart) end)==4,"estrela toca melodia de 4 notas")
+  ok(notas(function() s.Character.Humanoid.Died:Fire() end)==3,"cair toca 3 notas, uma vez so")
+ end sair(s) end

@@ -18,3 +18,5 @@ Você mede o som, mas não o escuta: peça ao usuário uma audição final.
 - Compare o resultado com o pedido, ponto por ponto, e corrija o que faltar.
 - Diga o que foi testado de verdade e o que não foi.
 - Termine com o caminho dos arquivos e o próximo passo.
+
+Comece pela skill sons-do-estudio: ela traz efeitos e músicas próprios, livres para ganhar dinheiro. Nunca use sons de jogos, filmes ou desenhos conhecidos.

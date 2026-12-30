@@ -13,7 +13,7 @@ Para atualizar depois: `/plugin marketplace update estudio-thebrianbr`
 
 ## O que tem aqui
 
-- `estudio-jogos-videos/`: plugin com 31 agentes e 89 skills. Créditos e licenças no README dele.
+- `estudio-jogos-videos/`: plugin com 31 agentes e 90 skills. Créditos e licenças no README dele.
 - `estudio-roblox-youtube/`: versão resumida em uma skill só.
 - `meu-obby/`: Obby dos 4 Mundos, com script, guia de publicação, capa, ícone e Short.
 

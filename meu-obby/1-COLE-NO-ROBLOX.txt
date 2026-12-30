@@ -6,9 +6,8 @@ Escola, Doces, Vulcão e Espaço, 4 estrelas escondidas e uma fase final no gelo
 COMO USAR
 1. No Roblox Studio, crie um lugar "Baseplate" e apague a peça Baseplate e o SpawnLocation.
 2. No Explorer, clique em ServerScriptService > + > Script (não use LocalScript).
-3. Apague o que estiver escrito e cole este arquivo inteiro.
 3. Apague o que estiver escrito e cole todo o conteúdo de 1-COLE-NO-ROBLOX.txt.
-5. Para o salvamento funcionar no Studio: publique o lugar e ative
+4. Para o salvamento funcionar no Studio: publique o lugar e ative
    Game Settings > Security > Enable Studio Access to API Services.
 ]]
 
@@ -19,6 +18,24 @@ local CONFIG = {
 	semente = 2026, -- troque para mudar o mapa
 	salvarACada = 120, -- segundos
 	nomeDoSalvamento = "Obby4MundosV1",
+}
+
+-- Sons enviados para a sua conta: troque o 0 pelo número do áudio no Roblox.
+-- Enquanto for 0, o jogo toca uma melodia com um som que já vem no Roblox, e fica sem música.
+local SONS = {
+	fase = 0, -- fase-concluida.ogg
+	mundo = 0, -- mundo-novo.ogg
+	estrela = 0, -- estrela.ogg
+	vitoria = 0, -- vitoria.ogg
+	queda = 0, -- derrota.ogg
+	musica = { 0, 0, 0, 0, 0 }, -- mundo-1-escola, mundo-2-doces, mundo-3-vulcao, mundo-4-espaco, mundo-5-gelo
+}
+local MELODIAS = { -- altura de cada nota da melodia reserva
+	fase = { 1 },
+	mundo = { 1, 1.25, 1.5 },
+	estrela = { 1.2, 1.5, 1.8, 2.4 },
+	vitoria = { 1, 1.25, 1.5, 2, 1.5, 2 },
+	queda = { 0.9, 0.75, 0.6 },
 }
 
 local Players = game:GetService("Players")
@@ -1191,8 +1208,56 @@ local function pegarTela(jogador)
 	som.SoundId = "rbxasset://sounds/electronicpingshort.wav" -- som que já vem no Roblox
 	som.Volume = 0.4
 	som.Parent = tela
+	local musica = Instance.new("Sound")
+	musica.Name = "Musica"
+	musica.Looped = true
+	musica.Volume = 0.22
+	musica.Parent = tela
 	tela.Parent = telas
 	return tela
+end
+
+-- Toca só para este jogador.
+local function tocar(jogador, nome)
+	local tela = pegarTela(jogador)
+	if not tela then
+		return
+	end
+	if SONS[nome] ~= 0 then
+		local som = tela:FindFirstChild("Som_" .. nome)
+		if not som then
+			som = Instance.new("Sound")
+			som.Name = "Som_" .. nome
+			som.SoundId = "rbxassetid://" .. SONS[nome]
+			som.Volume = 0.5
+			som.Parent = tela
+		end
+		som:Play()
+		return
+	end
+	task.spawn(function()
+		for i, altura in MELODIAS[nome] do
+			if i > 1 then
+				task.wait(0.09)
+			end
+			if not tela.Parent then
+				return
+			end
+			tela.Som.PlaybackSpeed = altura
+			tela.Som:Play()
+		end
+	end)
+end
+
+local function trocarMusica(tela, numero)
+	local id = SONS.musica[numero] or 0
+	local endereco = if id ~= 0 then "rbxassetid://" .. id else ""
+	if tela.Musica.SoundId ~= endereco then
+		tela.Musica.SoundId = endereco
+		if id ~= 0 then
+			tela.Musica:Play()
+		end
+	end
 end
 
 local function atualizarTela(jogador)
@@ -1211,6 +1276,7 @@ local function atualizarTela(jogador)
 	if not tela then
 		return
 	end
+	trocarMusica(tela, numeroDoTema(sessao.etapa))
 	local feitas = #listaDeEstrelas(sessao.estrelas)
 	local cor = BRILHO[numeroDoTema(sessao.etapa)]
 	tela.Cartao.Mundo.Text = tema(sessao.etapa).nome
@@ -1223,9 +1289,9 @@ local function atualizarTela(jogador)
 	}):Play()
 end
 
--- Mensagem curta no alto da tela, com som só para este jogador.
+-- Mensagem curta no alto da tela, com um som da tabela SONS.
 local avisos = setmetatable({}, { __mode = "k" })
-local function avisar(jogador, mensagem, cor, tom)
+local function avisar(jogador, mensagem, cor, som)
 	local tela = pegarTela(jogador)
 	if not tela then
 		return
@@ -1239,8 +1305,7 @@ local function avisar(jogador, mensagem, cor, tom)
 	aviso.Contorno.Transparency = 0
 	aviso.Position = UDim2.new(0.5, 0, 0, 92)
 	TweenService:Create(aviso, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = UDim2.new(0.5, 0, 0, 80) }):Play()
-	tela.Som.PlaybackSpeed = tom
-	tela.Som:Play()
+	tocar(jogador, som)
 	task.delay(1.6, function()
 		if avisos[jogador] == vez and aviso.Parent then
 			TweenService:Create(aviso, TweenInfo.new(0.3), { TextTransparency = 1 }):Play()
@@ -1270,7 +1335,7 @@ local function chegou(jogador, numero)
 		atualizarTela(jogador)
 		festejar(numero)
 		Kit.raio.explosao(Vector3.new(0, checkpoints[numero].Position.Y + 0.7, checkpoints[numero].Position.Z), { cor = Color3.fromRGB(255, 205, 60), raio = 7, quantos = 8, duracao = 0.9 })
-		avisar(jogador, "Você venceu!", Color3.fromRGB(255, 225, 60), 1.5)
+		avisar(jogador, "Você venceu!", Color3.fromRGB(255, 225, 60), "vitoria")
 		task.spawn(salvar, jogador)
 		task.wait(2)
 		if jogador.Parent then
@@ -1283,7 +1348,7 @@ local function chegou(jogador, numero)
 	atualizarTela(jogador)
 	festejar(numero)
 	local novo = numeroDoTema(numero) ~= numeroDoTema(numero - 1)
-	avisar(jogador, novo and tema(numero).nome .. "!" or "Fase " .. numero, BRILHO[numeroDoTema(numero)], novo and 1.25 or 1)
+	avisar(jogador, novo and tema(numero).nome .. "!" or "Fase " .. numero, BRILHO[numeroDoTema(numero)], novo and "mundo" or "fase")
 end
 
 for numero, checkpoint in checkpoints do
@@ -1305,15 +1370,22 @@ for mundo, estrela in estrelas do
 			sessao.estrelas[mundo] = true
 			atualizarTela(jogador)
 			Kit.raio.explosao(Vector3.new(estrela.Position.X, estrela.Position.Y - 1.8, estrela.Position.Z), { cor = Color3.fromRGB(255, 225, 60), raio = 3, quantos = 5, grossura = 0.16 })
-			avisar(jogador, "Estrela encontrada!", Color3.fromRGB(255, 225, 60), 1.8)
+			avisar(jogador, "Estrela encontrada!", Color3.fromRGB(255, 225, 60), "estrela")
 		end
 	end)
 end
 
 ---------------------------------------------------------------- jogadores
+local jaPreparados = setmetatable({}, { __mode = "k" })
 local function aoNascer(jogador, personagem)
 	local humanoide = personagem:WaitForChild("Humanoid", 10)
 	if humanoide then
+		if not jaPreparados[humanoide] then
+			jaPreparados[humanoide] = true
+			humanoide.Died:Once(function()
+				tocar(jogador, "queda")
+			end)
+		end
 		humanoide.WalkSpeed = 16
 		humanoide.UseJumpPower = false
 		humanoide.JumpHeight = 7.2

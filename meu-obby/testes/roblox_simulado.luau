@@ -1,5 +1,5 @@
 local pecas, prontos = {}, {}
-local function sinal() local l={} return {Connect=function(_,f) table.insert(l,f) end, Fire=function(_,...) for _,f in l do task.spawn(f,...) end end} end
+local function sinal() local l={} return {Connect=function(_,f) table.insert(l,f) end, Once=function(_,f) table.insert(l,f) end, Fire=function(_,...) for _,f in l do task.spawn(f,...) end end} end
 local V={} V.__index=function(s,k) return rawget(s,k) end
 Vector3={new=function(x,y,z) return {X=x,Y=y,Z=z} end} Vector2={new=function() return {} end} UDim={new=function() return {} end} UDim2={new=function(a,b,c,d) return {xs=a,xo=b,ys=c,yo=d} end}
 ColorSequence={new=function(c) return c end} TweenInfo={new=function() return {} end}
@@ -22,7 +22,7 @@ Instance={new=function(cl)
  function o.GetDescendants(s) local l={} local function v(x) for _,f in x.filhos do table.insert(l,f) v(f) end end v(s) return l end
  function o.FindFirstChild(s,n) for _,f in s.filhos do if f.Name==n then return f end end end
  o.WaitForChild=o.FindFirstChild
- if cl=="Sound" then function o.Play() TOQUES+=1 end end
+ if cl=="Sound" then function o.Play(s) TOQUES+=1 ULTIMO=s end end
  function o.FindFirstChildOfClass(s,c) for _,f in s.filhos do if f.ClassName==c then return f end end end
  return setmetatable(o,m) end}
 workspace=Instance.new("Workspace")
@@ -40,7 +40,7 @@ warn=function() end
 function entrar(id) local j=Instance.new("Player") j.UserId=id j.CharacterAdded=sinal() j.cargas=0
  local g=Instance.new("PlayerGui") g.Name="PlayerGui" g.Parent=j
  function j.LoadCharacterAsync(s) s.cargas+=1 g.filhos={} local c=Instance.new("Model") c.Name="C"
-  local h=Instance.new("Humanoid") h.Name="Humanoid" h.Health=100 h.Parent=c local r=Instance.new("Part") r.Name="HumanoidRootPart" r.Position=s.RespawnLocation.Position r.Parent=c
+  local h=Instance.new("Humanoid") h.Name="Humanoid" h.Health=100 h.Died=sinal() h.Parent=c local r=Instance.new("Part") r.Name="HumanoidRootPart" r.Position=s.RespawnLocation.Position r.Parent=c
   s.Character=c s.CharacterAdded:Fire(c) end
  j.Parent=workspace table.insert(lista,j) P.PlayerAdded:Fire(j) if not j.Character then j:LoadCharacterAsync() end return j end
 function sair(j) P.PlayerRemoving:Fire(j) j.Parent=nil table.remove(lista,table.find(lista,j)) end

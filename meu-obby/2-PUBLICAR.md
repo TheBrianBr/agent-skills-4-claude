@@ -13,6 +13,8 @@
 
 **Prefere colar?** `1-COLE-NO-ROBLOX.txt` vai em ServerScriptService > Script e já funciona sozinho. Para ter um céu por mundo, cole também `Visual.client.luau` em StarterPlayer > StarterPlayerScripts > **LocalScript**.
 
+**Sons (opcional, pode ser depois):** o jogo já toca melodias com um som do próprio Roblox. Para ter as músicas e os efeitos próprios, envie os arquivos da pasta `sons/` em create.roblox.com > Creations > Development Items > Audio e mande os números para o Claude, que coloca no lugar certo.
+
 ## 2. Página do jogo
 **Nome:** Obby dos 4 Mundos
 
