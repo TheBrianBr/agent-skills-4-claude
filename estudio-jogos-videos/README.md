@@ -28,9 +28,12 @@ Peça em português, por exemplo:
 - **Jogos:** seleção do projeto awesome-gamedev-agent-skills (em inglês, sem alterações).
 - **Vídeos:** roteiro-video, animacao-pixel, animacao-3d, empresa-de-ias, editar-video-ffmpeg, legendas-video, video-remotion, trailer-de-jogo, natureza-e-raios, sons-do-estudio, mapa-em-6-passos e renda-roblox-youtube, escritas para este pacote.
 
+- **Vídeo curto e canal:** edicao-viral, estilos-de-edit, ganchos-virais, um-video-por-dia, humanizer e marketing.
+- **Ferramentas:** find-skills, playwright-cli e oficina-ecc.
 - **Modelos prontos:** `modelos-prontos` traz um obby de Roblox, um jogo de navegador e um gerador de Shorts.
 
 - **Roblox, da ideia ao lançamento (SyphoDev):** create-roblox-game, roblox-game-ideas, game-feasibility, roblox-market-research, roblox-build-orchestrator, roblox-code, sypho-roblox-ui, roblox-map, roblox-3d-model, roblox-texture-gen, roblox-vfx, roblox-sfx, roblox-animation, roblox-cutscene, roblox-liveops, roblox-game-health, obsidian-brain e roblox-skills-setup.
+- **Ferramentas de Roblox:** ferramentas-roblox (lista e conexão com o Studio) e roblox-dev-skill.
 - **Criaturas 3D no Blender (UIverse):** blender-creature.
 - **Ofícios (Claudeblox):** oficios-claudeblox, com 15 guias.
 - **Biblioteca:** biblioteca-roblox baixa um guia por gênero e artes de jogos reais, direto da fonte.
@@ -49,3 +52,15 @@ Roblox AI Skills, do canal **SyphoDev**: https://www.youtube.com/@SyphoDev (cód
 blender-creature: https://github.com/uiverse-dev/claude-roblox-blender-skill-uiverse (MIT, commit cbead15). O Hunyuan3D-2 tem licença própria: confira antes de vender algo feito com ele.
 
 oficios-claudeblox: https://github.com/Claudeblox/claudeblox (MIT, commit 8c40e49), adaptado.
+
+Vídeo, texto e ferramentas, todos MIT salvo indicação, com ajustes e textos em português:
+- edicao-viral: https://github.com/BusyBee3333/viral-video-edit-skills (commit c397ea8); `corte_fala.py` e `nota_do_short.py` são próprios.
+- ganchos-virais: https://github.com/ootto-ai/claude-virality-skill (commit 542ed54).
+- humanizer: https://github.com/blader/humanizer (commit 897c4c2).
+- marketing: https://github.com/coreyhaines31/marketingskills (commit 47035bb).
+- oficina-ecc: https://github.com/affaan-m/everything-claude-code (commit b5aa19e).
+- playwright-cli: https://github.com/microsoft/playwright-cli (Apache-2.0, commit 030f1f2).
+- roblox-dev-skill: https://github.com/MSayib/roblox-dev-skill (commit 46cc55d).
+- find-skills: https://github.com/vercel-labs/skills (commit d39719a).
+
+estilos-de-edit: programas e receitas próprios, com o criador da referência citado em cada receita quando conhecido. Fontes Fredoka e Liberation, com licença OFL.

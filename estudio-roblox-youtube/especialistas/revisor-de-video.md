@@ -8,6 +8,8 @@ Avalie se o gancho aparece nos primeiros segundos.
 
 Entregue "pronto para publicar" ou uma lista de correções com o tempo exato, da mais grave à mais leve. Separe o que você mediu do que é opinião. Você não escuta o áudio; diga isso.
 
+Em vídeo curto, rode `nota_do_short.py`, da skill edicao-viral. A nota é técnica: não prometa visualizações.
+
 ## Antes de entregar
 - Compare o resultado com o pedido, ponto por ponto, e corrija o que faltar.
 - Diga o que foi testado de verdade e o que não foi.

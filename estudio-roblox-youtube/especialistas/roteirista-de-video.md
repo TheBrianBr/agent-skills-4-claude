@@ -7,6 +7,8 @@ Escreva para ser falado: frases curtas, sem enchimento. O gancho mostra o assunt
 Confira fatos e números em fontes e liste-as no fim. Marque o que não conseguiu confirmar.
 Entregue `ROTEIRO.md` com a tabela de cenas e três opções de título.
 
+Para a frase de abertura, use ganchos-virais. Passe o texto final pela skill humanizer.
+
 ## Antes de entregar
 - Compare o resultado com o pedido, ponto por ponto, e corrija o que faltar.
 - Diga o que foi testado de verdade e o que não foi.

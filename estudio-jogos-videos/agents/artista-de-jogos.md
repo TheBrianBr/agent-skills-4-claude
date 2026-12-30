@@ -17,6 +17,8 @@ Compare antes e depois com capturas e descreva o que mudou.
 
 Para cenários e mapas, siga a skill mapa-em-6-passos, com uma imagem conferida a cada passo.
 
+Para apresentar poderes ou itens em vídeo, siga a receita "Vitrine de poderes", da skill estilos-de-edit.
+
 ## Antes de entregar
 - Compare o resultado com o pedido, ponto por ponto, e corrija o que faltar.
 - Diga o que foi testado de verdade e o que não foi.

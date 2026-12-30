@@ -21,6 +21,14 @@ Para natureza em estilo anime e raios em jogos, leia `guias/natureza-e-raios/GUI
 
 Para deixar um mapa bonito em 6 passos, leia `guias/mapa-em-6-passos/GUIA.md`.
 
+Para edit na batida, corte de silêncio e nota técnica do Short, leia `guias/edicao-viral/GUIA.md`.
+
+Se a pessoa pedir "aquela edit" ou mandar um estilo para registrar, leia `guias/estilos-de-edit/GUIA.md`.
+
+Para gancho, rotina diária, texto natural e divulgação, leia `guias/ganchos-virais/GUIA.md`, `guias/um-video-por-dia/GUIA.md` ou `guias/humanizer/GUIA.md`.
+
+Para conectar o Claude ao Roblox Studio e saber o que instalar, leia `guias/ferramentas-roblox/GUIA.md`.
+
 Para efeitos sonoros e músicas livres para monetizar, leia `guias/sons-do-estudio/GUIA.md`.
 
 Para salas, luz, som, inimigos e narrativa no Roblox, leia `guias/oficios-claudeblox/GUIA.md`.

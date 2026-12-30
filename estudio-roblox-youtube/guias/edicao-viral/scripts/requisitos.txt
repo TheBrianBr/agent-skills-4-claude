@@ -1,0 +1,13 @@
+# librosa 1.1.0 travou no rastreio de batidas com Python 3.13; a 0.11.0 passou nos testes
+librosa==0.11.0
+numpy
+scipy
+pandas
+scikit-learn
+matplotlib
+soundfile
+moderngl
+Pillow
+opencv-python-headless
+scenedetect
+pytesseract

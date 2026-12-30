@@ -41,6 +41,9 @@ Copie a estrutura de `cenas/lago.js`: `resumo`, `duracao`, `clima`, `padrao`, `o
 - **Atuação:** antecipação, ação, pausa e reação. A pausa depois do susto vale mais que outro movimento.
 - **Som:** um para cada ação importante, no mesmo instante.
 
+## Deixar mais realista
+Leia `termos-3d.md`: 8 técnicas com pedido pronto e o equivalente no Roblox. Mude uma por vez.
+
 ## História curta que prende (10 a 15 s)
 0 a 2 s: algo estranho já aparece. 2 a 6 s: o personagem se aproxima. 6 a 8 s: a virada. 8 a 10 s: pausa e reação. Final: uma frase curta ou piada. Crie personagens e histórias próprios.
 
